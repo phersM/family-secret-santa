@@ -86,6 +86,25 @@ button.wish .new{position:absolute;top:-11px;right:14px;background:var(--red);co
 @keyframes wishGlow{0%,100%{box-shadow:0 6px 0 #0b4a2c,0 14px 24px #14693f55}50%{box-shadow:0 6px 0 #0b4a2c,0 14px 34px #f6c45388}}
 @keyframes bowBob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-2px)}}
 #wlAfter{margin:22px 0 14px}
+/* board button on the front page */
+button.boardbtn{position:relative;z-index:2;display:flex;align-items:center;gap:14px;width:100%;margin:0 0 16px;padding:14px 16px;text-align:left;font:inherit;cursor:pointer;
+ border-radius:20px;border:2px solid #f6c45388;background:linear-gradient(135deg,#8e1420,#d12a36);color:#fff;box-shadow:0 10px 26px #0006;animation:rise .8s .5s both}
+button.boardbtn:active{transform:translateY(3px)}
+button.boardbtn .bi{font-size:34px;line-height:1}
+button.boardbtn .bt{display:block;font-family:var(--serif);font-weight:800;font-size:20px;color:var(--gold2)}
+button.boardbtn .bs{display:block;font-size:13px;font-weight:700;opacity:.9}
+/* the board itself */
+.boardlist{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.boardlist li{position:relative;padding:12px 14px 12px 46px;border-radius:14px;background:#fff;border:2px dashed #f6c453;font-size:16px;font-weight:700;overflow-wrap:anywhere;animation:pop .45s both}
+.boardlist li:before{position:absolute;left:12px;top:10px;font-size:22px}
+.boardlist li:nth-child(4n+1):before{content:"🎁"}.boardlist li:nth-child(4n+2):before{content:"🎄"}.boardlist li:nth-child(4n+3):before{content:"⭐"}.boardlist li:nth-child(4n):before{content:"🔔"}
+.boardempty{text-align:center;color:var(--mute);font-weight:700;padding:18px 0}
+/* what your list will look like, under the typing box */
+.prev{margin:-4px 0 14px;padding:12px 14px;border-radius:14px;background:#f2fbf5;border:2px solid #bfe3cd}
+.prev .ph{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#14693f;margin-bottom:6px}
+.prev ul{list-style:none;margin:0;padding:0}
+.prev li{padding:5px 0;font-size:15px;font-weight:700;border-bottom:1px dotted #bcdcc9;overflow-wrap:anywhere}
+.prev li:last-child{border:0}
 #wlBtn{margin-bottom:12px}
 .how .newline{color:var(--gold2);font-weight:800}
 /* fairy lights strung across the top of the main card */
@@ -164,8 +183,8 @@ button.ghost{display:block;width:100%;font:inherit;font-weight:800;font-size:15p
 #wishes li{padding:9px 0 9px 34px;position:relative;border-bottom:1px dotted #bcdcc9;font-size:17px;font-weight:700;opacity:0;animation:slide .5s both}
 #wishes li:last-child{border:0}
 #wishes li{overflow-wrap:anywhere}
-#wishes a.wlink{display:inline-block;margin:2px 0;padding:4px 11px;border-radius:999px;background:#fff;border:1.5px solid #2a9d68;color:#14693f;font-size:15px;font-weight:800;text-decoration:none}
-#wishes a.wlink:active{transform:scale(.96)}
+a.wlink{display:inline-block;margin:2px 0;padding:4px 11px;border-radius:999px;background:#fff;border:1.5px solid #2a9d68;color:#14693f;font-size:15px;font-weight:800;text-decoration:none}
+a.wlink:active{transform:scale(.96)}
 #wishes li:before{content:"🎁";position:absolute;left:0;top:7px;font-size:18px}
 @keyframes slide{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
 .ring{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}
@@ -215,6 +234,7 @@ textarea:focus{border-color:var(--gold)}
   <div class="pill" id="days"></div>
 </header>
 <main>
+  <button class="boardbtn hidden" id="boardBtn" type="button"><span class="bi">🎄</span><span><span class="bt">Family wishlist board</span><span class="bs">Everyone's ideas mixed together, no names. Tap to browse.</span></span></button>
   <div class="banner hidden" id="oldBrowser">This page needs a newer browser. Tap the <b>⋯</b> menu at the top and choose <b>Open in browser</b> (or Open in Safari or Chrome), then try again.</div>
 
   <div class="card" id="entry">
@@ -247,12 +267,22 @@ textarea:focus{border-color:var(--gold)}
 
   <div class="card hidden" id="wlCard">
     <h2>✨ <span id="wlWho"></span>, what would you love?</h2>
-    <p class="lead">One idea per line. You can paste a web link to show exactly what you mean. Only your Secret Santa will see this.</p>
+    <p class="lead">One idea per line. Paste a web link to show exactly what you mean.</p>
     <textarea id="wlTxt" rows="7" placeholder="Gardening gloves&#10;Coffee beans https://www.example.com/coffee&#10;A good novel"></textarea>
+    <div class="prev hidden" id="wlPrev"><div class="ph">How it will look</div><ul id="wlPrevList"></ul></div>
+    <label class="remember hidden" id="wlShareRow"><input type="checkbox" id="wlShare" checked><span>Also add my ideas to the family board<small>Mixed in with everyone else's ideas, with no name</small></span></label>
     <button class="main" id="wlCopy">📋 Copy my wishlist</button>
     <div class="note" style="margin:10px 0 0;text-align:center" id="wlHelp">Then paste it in a message to <span id="orgAddr">the organiser</span>.</div>
     <a class="btn hidden" id="wlMail" href="#" style="margin-top:12px">📧 Send by email</a>
     <button class="ghost" id="wlBack">Back</button>
+  </div>
+
+  <div class="card hidden" id="boardCard">
+    <h2>🎄 Family wishlist board</h2>
+    <p class="lead">Gift ideas from the whole family, shuffled together so nobody knows whose is whose. Tap a 🔗 to open the page.</p>
+    <ul class="boardlist" id="boardList"></ul>
+    <button class="main" id="boardShuffle">🔀 Shuffle the ideas</button>
+    <button class="ghost" id="boardBack">Back</button>
   </div>
 
   <div class="card result hidden" id="result">
@@ -274,7 +304,7 @@ textarea:focus{border-color:var(--gold)}
       <li>Your PIN was sent to you privately. Don't share it.</li>
       <li>Nobody else can see your match without your PIN.</li>
       <li id="howKids">Kids can get a parent to open this for them.</li>
-      <li id="howWish" class="newline hidden">New: tap your name, type your PIN, then tap the green present, Write my wishlist. Only your Secret Santa will see it.</li>
+      <li id="howWish" class="newline hidden">New: tap your name, type your PIN, then tap the green present, Write my wishlist. Tap Family wishlist board at the top to browse everyone's ideas, with no names.</li>
     </ol>
   </div>
 </main>
@@ -470,6 +500,7 @@ function rpc(fn,body){
   .then(function(r){if(!r.ok)throw new Error(fn);return r.json();});
 }
 function getRow(rid){return rpc('get_wish',{p_id:rid});}
+function saveBoard(rid,tok,items,share){return rpc('save_board',{p_id:rid,p_tok:tok,p_items:items,p_share:share}).then(function(ok){if(ok!==true)throw new Error('refused');});}
 function putRow(rid,tok,ct){return rpc('save_wish',{p_id:rid,p_tok:tok,p_ct:ct}).then(function(ok){if(ok!==true)throw new Error('refused');});}
 function cleanWishes(txt){return txt.split('\n').map(function(s){return s.trim().slice(0,300)}).filter(Boolean).slice(0,12);}
 // turn pasted web addresses into tappable links (http, https and www only)
@@ -512,26 +543,40 @@ function wlUpdate(){
 }
 var WL_LABEL=SUPA?'💾 Save my wishlist':'📋 Copy my wishlist';
 $('wlCopy').textContent=WL_LABEL;
-if(SUPA){$('wlHelp').textContent='Saved privately. Only your Secret Santa can read it, and they will not know it is you.';}
-$('wlTxt').oninput=function(){wlUpdate();$('wlCopy').textContent=WL_LABEL;};
+if(SUPA){$('wlHelp').textContent='Your Secret Santa sees your whole list. With the tick on, your ideas also go on the family board with no name.';$('wlShareRow').classList.remove('hidden');}
+// live preview so pasted links can be seen working before saving
+function wlPreview(){
+  var list=cleanWishes($('wlTxt').value),ul=$('wlPrevList');ul.innerHTML='';
+  list.forEach(function(x){var li=document.createElement('li');linkify(li,x);ul.appendChild(li);});
+  $('wlPrev').classList.toggle('hidden',!list.length);
+}
+$('wlTxt').oninput=function(){wlUpdate();wlPreview();$('wlCopy').textContent=WL_LABEL;};
 $('wlBtn').onclick=function(){
   var c=check();if(!c)return;
   decrypt(c.p,c.pin,'2').then(function(txt){
     keep(c);
     var o=JSON.parse(txt);own={k:o.k,r:o.r,t:o.t};
-    $('wlWho').textContent=c.p.n;$('wlTxt').value=(o.w||[]).join('\n');wlUpdate();
+    $('wlWho').textContent=c.p.n;$('wlTxt').value=(o.w||[]).join('\n');wlUpdate();wlPreview();$('wlShare').checked=true;
     $('entry').classList.add('hidden');$('wlCard').classList.remove('hidden');window.scrollTo(0,0);
-    if(SUPA&&own.r){getRow(own.r).then(function(ct){return ct?openWishes(own.k,ct):null;}).then(function(list){if(list&&!$('wlTxt').value)$('wlTxt').value=list.join('\n');}).catch(function(){});}
+    if(SUPA&&own.r){
+      getRow(own.r).then(function(ct){
+        if(!ct)return null;
+        rpc('board_shared',{p_id:own.r}).then(function(s){$('wlShare').checked=s!==false;}).catch(function(){});
+        return openWishes(own.k,ct);
+      }).then(function(list){if(list&&!$('wlTxt').value){$('wlTxt').value=list.join('\n');wlPreview();}}).catch(function(){});
+    }
   }).catch(bad);
 };
-$('wlBack').onclick=function(){$('wlCard').classList.add('hidden');$('entry').classList.remove('hidden');$('wlCopy').textContent=WL_LABEL;own=null;$('wlTxt').value='';$('pin').value='';paint();restore();};
+$('wlBack').onclick=function(){$('wlCard').classList.add('hidden');$('entry').classList.remove('hidden');$('wlCopy').textContent=WL_LABEL;own=null;$('wlTxt').value='';wlPreview();$('pin').value='';paint();restore();};
 $('wlCopy').onclick=function(){
   var btn=$('wlCopy');
   if(SUPA){
     if(!own){return;}
     btn.disabled=true;btn.textContent='Saving…';
-    sealWishes(own.k,cleanWishes($('wlTxt').value)).then(function(ct){return putRow(own.r,own.t,ct);})
-    .then(function(){btn.textContent='✅ Saved! Your Secret Santa can see it';btn.disabled=false;})
+    var items=cleanWishes($('wlTxt').value),share=$('wlShare').checked;
+    sealWishes(own.k,items).then(function(ct){return putRow(own.r,own.t,ct);})
+    .then(function(){return saveBoard(own.r,own.t,items,share);})
+    .then(function(){btn.textContent=share&&items.length?'✅ Saved, and added to the family board':'✅ Saved! Your Secret Santa can see it';btn.disabled=false;})
     .catch(function(){btn.textContent='⚠️ Could not save. Tap to try again';btn.disabled=false;});
     return;
   }
@@ -540,7 +585,7 @@ $('wlCopy').onclick=function(){
   function fb(){var ta=$('wlTxt');ta.value=m;ta.focus();ta.select();try{document.execCommand('copy');done()}catch(e){btn.textContent='Select the text above and copy it'}}
   try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(m).then(done,fb);else fb();}catch(e){fb()}
 };
-if(SUPA){var hl=document.querySelector('.helplist'),li=document.createElement('li');li.innerHTML='<div class="ic">✏️</div><div><b>My own wishlist</b><span class="t">Type your PIN, then tap the green present, Write my wishlist. You can also tap it straight after you unwrap your match. Write a few ideas and save. Only your Secret Santa will see them.</span></div>';hl.insertBefore(li,hl.children[4]);}
+if(SUPA){var hl=document.querySelector('.helplist'),li=document.createElement('li');li.innerHTML='<div class="ic">✏️</div><div><b>My own wishlist</b><span class="t">Type your PIN, then tap the green present, Write my wishlist. You can also tap it straight after you unwrap your match. Write a few ideas and save. Your Secret Santa sees your list, and with the tick on your ideas also go on the family board with no name.</span></div>';hl.insertBefore(li,hl.children[4]);var li2=document.createElement('li');li2.innerHTML='<div class="ic">🎄</div><div><b>Family wishlist board</b><span class="t">The red button at the top. It shows everyone\'s shared ideas mixed together, with no names, so you can browse for inspiration. No PIN needed.</span></div>';hl.insertBefore(li2,hl.children[5]);}
 
 if(!CFG.people.some(function(p){return p.g==='K'})){$('howFirst').textContent='Everyone draws one person from the family list. Partners never draw each other.';$('howKids').remove();}
 
@@ -559,6 +604,23 @@ $('wlAfter').onclick=function(){
   if(!last)return;var l=last;hide();
   selId=l.id;sel.value=l.id;$('pin').value=l.pin;$('wlBtn').onclick();
 };
+// family board: everyone's shared ideas in one anonymous, shuffled pool
+var boardItems=[];
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x;}return a;}
+function drawBoard(){
+  var ul=$('boardList');ul.innerHTML='';
+  if(!boardItems.length){var e=document.createElement('li');e.className='boardempty';e.style.border='0';e.textContent='No ideas on the board yet. Be the first!';ul.appendChild(e);return;}
+  boardItems.forEach(function(x,i){var li=document.createElement('li');linkify(li,x);li.style.animationDelay=(i*0.04)+'s';ul.appendChild(li);});
+}
+$('boardBtn').onclick=function(){
+  hide();$('entry').classList.add('hidden');$('wlCard').classList.add('hidden');$('boardCard').classList.remove('hidden');$('boardBtn').classList.add('hidden');
+  $('boardList').innerHTML='<li class="boardempty" style="border:0">Unwrapping the ideas…</li>';window.scrollTo(0,0);
+  rpc('get_board',{}).then(function(a){boardItems=Array.isArray(a)?a:[];drawBoard();})
+  .catch(function(){$('boardList').innerHTML='<li class="boardempty" style="border:0">Could not load the board just now. Try again in a minute.</li>';});
+};
+$('boardShuffle').onclick=function(){shuffle(boardItems);drawBoard();};
+$('boardBack').onclick=function(){$('boardCard').classList.add('hidden');$('entry').classList.remove('hidden');$('boardBtn').classList.remove('hidden');restore();window.scrollTo(0,0);};
+if(SUPA)$('boardBtn').classList.remove('hidden');
 restore();
 // snow (3 depth layers)
 (function(){
