@@ -158,6 +158,7 @@ li.found .itxt{color:var(--mute);text-decoration:line-through}
 .conf.Guessing{background:#ffb45422;color:#ffb454}
 .srcs{font-size:13px;color:var(--mute);columns:2;column-gap:14px;padding-left:18px;margin:6px 0 0}
 .srcs li{margin:3px 0;break-inside:avoid}
+.lnk{display:inline-grid;place-items:center;min-width:36px;min-height:36px;text-decoration:none;font-size:16px;flex:none;vertical-align:middle}
 .utip{display:flex;gap:12px;align-items:flex-start}
 .utip .chk{margin-top:2px}
 .utip .body{flex:1;min-width:0;text-align:left;word-break:break-word}
@@ -329,16 +330,16 @@ function cleanData(d) {
   const areas = uniq(d.areas), types = uniq(d.types);
   const pins = arr(d.pins).filter(p => p && typeof p === 'object').map(p => ({
     id: str(p.id, 40) || uid(), x: num01(p.x), y: num01(p.y), name: str(p.name, 80) || 'Pin',
-    type: str(p.type, 60), area: str(p.area, 60), note: str(p.note, 1000), found: !!p.found, t: Number(p.t) || Date.now()}));
+    type: str(p.type, 60), area: str(p.area, 60), note: str(p.note, 1000), link: safeLink(p.link), found: !!p.found, t: Number(p.t) || Date.now()}));
   const lists = arr(d.lists).filter(l => l && typeof l === 'object').map(l => ({id: str(l.id, 40) || uid(), name: str(l.name, 60) || 'Checklist'}));
   const lids = new Set(lists.map(l => l.id));
   const items = arr(d.items).filter(i => i && typeof i === 'object' && lids.has(i.list)).map(i => ({
-    id: str(i.id, 40) || uid(), list: i.list, text: str(i.text, 200) || 'Item', area: str(i.area, 60), found: !!i.found, t: Number(i.t) || Date.now()}));
+    id: str(i.id, 40) || uid(), list: i.list, text: str(i.text, 200) || 'Item', area: str(i.area, 60), link: safeLink(i.link), found: !!i.found, t: Number(i.t) || Date.now()}));
   for (const o of [...pins, ...items]) if (o.area && !areas.some(a => sameName(a, o.area))) areas.push(o.area);
   for (const p of pins) if (p.type && !types.some(t => sameName(t, p.type))) types.push(p.type);
   const tips = arr(d.tips).filter(t => t && typeof t === 'object').map(t => ({
     id: str(t.id, 40) || uid(), title: str(t.title, 100), text: str(t.text, 2000), credit: str(t.credit, 100),
-    link: safeLink(t.link), tested: !!t.tested, t: Number(t.t) || Date.now()})).filter(t => t.text || t.title);
+    link: safeLink(t.link), tested: !!t.tested, t: Number(t.t) || Date.now()})).filter(t => t.text || t.title || t.link);
   return {areas, types, pins, lists, items, tips};
 }
 function normalize(o) {
@@ -441,6 +442,27 @@ function selectWithAdd(getOpts, val, noneLabel, addLabel, listName, onChange) {
     prev = sel.value; onChange(sel.value);
   });
   return h('div', {class:'swa'}, sel, addRow);
+}
+function linkField(obj, onSaved) {
+  const inp = h('input', {type:'url', maxlength:'500', placeholder:'Instagram post or any https:// link', value: obj.link || '', autocomplete:'off', autocapitalize:'off', autocorrect:'off', inputmode:'url', enterkeyhint:'done'});
+  const open = h('a', {class:'btn sm', target:'_blank', rel:'noopener noreferrer', style:'display:inline-flex;align-items:center;text-decoration:none;flex:none'}, 'Open ↗');
+  const paste = h('button', {class:'btn sm', style:'flex:none'}, 'Paste');
+  const draw = () => { open.hidden = !obj.link; if (obj.link) open.href = obj.link; paste.hidden = !!inp.value.trim() || !(navigator.clipboard && navigator.clipboard.readText); };
+  const commitLink = () => {
+    const raw = inp.value.trim(), v = safeLink(raw);
+    if (raw && !v) { toast('Links need to start with https://'); return; }
+    obj.link = v; save(); onSaved && onSaved(); draw();
+  };
+  inp.addEventListener('change', commitLink);
+  inp.addEventListener('input', () => { if (!inp.value.trim()) commitLink(); else draw(); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+  paste.addEventListener('click', async () => { try { inp.value = (await navigator.clipboard.readText()).trim(); commitLink(); } catch { toast('Press and hold in the box, then Paste'); } });
+  draw();
+  return h('div', null, h('div', {class:'row'}, inp, paste, open),
+    h('p', {class:'note', style:'margin:4px 0 0'}, 'In Instagram: Share → Copy link, then paste it here.'));
+}
+function linkIcon(url, label) {
+  return h('a', {href:url, target:'_blank', rel:'noopener noreferrer', class:'lnk', 'aria-label':'Open link for ' + label, onclick: e => e.stopPropagation()}, '🔗');
 }
 function foundToggle(on, onChange) {
   const b = h('button', {class:'found-toggle', 'aria-pressed': String(on)});
@@ -578,7 +600,7 @@ function renderPins() {
     const el = h('div', {class:'pin' + (p.found ? ' found' : '') + (S.ui.sel === p.id ? ' sel' : ''), 'data-id':p.id,
       style:`left:${p.x * B.w}px;top:${p.y * B.h}px;--c:${typeColor(p.type)}`});
     el.innerHTML = PIN_SVG(p.found);
-    if (S.ui.labels || S.ui.sel === p.id) el.append(h('span', {class:'lbl'}, p.name));
+    if (S.ui.labels || S.ui.sel === p.id) el.append(h('span', {class:'lbl'}, p.name + (p.link ? ' 🔗' : '')));
     frag.append(el);
   }
   pinsEl.replaceChildren(frag);
@@ -636,6 +658,7 @@ function openPinSheet(id, isNew) {
       h('div', {style:'flex:1;min-width:0'}, field('Type', selectWithAdd(() => S.types, p.type, 'No type', '＋ New type…', 'types', v => { p.type = v; commit(); }))),
       h('div', {style:'flex:1;min-width:0'}, field('Area', selectWithAdd(() => S.areas, p.area, 'No area', '＋ New area or county…', 'areas', v => { p.area = v; commit(); })))),
     field('Notes', note),
+    field('Link', linkField(p, () => { renderPlaces(); renderPins(); })),
     h('p', {class:'note'}, `Grid ${gridRef(p)}. Saved on this phone as you type.`),
     h('div', {class:'row wrap'},
       h('button', {class:'btn sm', onclick: () => { closeSheet(); showTab('map'); setMode({kind:'move', id}); }}, 'Move pin'),
@@ -726,7 +749,7 @@ function renderPlaces() {
         h('thead', null, h('tr', null, th('✓', 'found'), th('Name', 'name'), th('Type', 'type'), th('Area', 'area'), th('Grid', 'grid'))),
         h('tbody', null, rows.map(p => h('tr', {class: p.found ? 'found' : ''},
           h('td', null, checkBtn(p.found, p.name, () => { p.found = !p.found; commit(); })),
-          h('td', null, h('button', {class:'link', onclick: () => openPinSheet(p.id)}, p.name), p.note ? h('div', {class:'sub'}, p.note) : null),
+          h('td', null, h('button', {class:'link', onclick: () => openPinSheet(p.id)}, p.name), p.link ? linkIcon(p.link, p.name) : null, p.note ? h('div', {class:'sub'}, p.note) : null),
           h('td', null, h('span', {class:'dot', style:`background:${typeColor(p.type)}`}), p.type || '—'),
           h('td', null, p.area || '—'),
           h('td', {class:'grid'}, h('button', {class:'link', onclick: () => focusPin(p.id), 'aria-label': 'Show ' + p.name + ' on map'}, gridRef(p) + ' ›')))))
@@ -766,7 +789,7 @@ function renderList() {
       open ? [
         vis.length ? h('ul', {class:'items'}, vis.map(i => h('li', {class: i.found ? 'found' : ''},
           checkBtn(i.found, i.text, () => { i.found = !i.found; commit(); }),
-          h('button', {class:'itxt', onclick: () => openItemSheet(i.id)}, i.text, i.area ? h('span', {class:'tag'}, i.area) : null)))) :
+          h('button', {class:'itxt', onclick: () => openItemSheet(i.id)}, i.text, i.area ? h('span', {class:'tag'}, i.area) : null), i.link ? linkIcon(i.link, i.text) : null))) :
           h('p', {class:'note'}, all.length ? 'Nothing to show here with the current filters.' : 'No items yet.'),
         hiddenN ? h('p', {class:'note'}, `${hiddenN} found ${hiddenN === 1 ? 'item' : 'items'} hidden.`) : null,
         h('div', {class:'addrow'}, inp, h('button', {class:'btn pri', onclick: add}, 'Add')),
@@ -795,6 +818,7 @@ function openItemSheet(id) {
     h('div', {class:'row', style:'gap:10px;align-items:flex-start'},
       h('div', {style:'flex:1;min-width:0'}, field('Area', selectWithAdd(() => S.areas, i.area, 'Anywhere', '＋ New area or county…', 'areas', v => { i.area = v; commit(); }))),
       h('div', {style:'flex:1;min-width:0'}, field('Category', listSel))),
+    field('Link', linkField(i, renderList)),
     h('div', {class:'row'}, h('span', {style:'flex:1'}),
       h('button', {class:'btn danger sm', onclick: async () => {
         if (await confirmSheet('Delete this item?', `“${i.text}” will be removed from this phone.`, 'Delete', true)) { S.items = S.items.filter(x => x.id !== id); commit(); toast('Item deleted'); }
@@ -848,7 +872,7 @@ function renderTips() {
         h('button', {class:'body', onclick: () => openTipSheet(t.id)},
           t.title ? h('b', null, t.title) : null, h('div', {class:'t'}, t.text),
           t.credit ? h('div', {class:'cr'}, 'From ' + t.credit) : null),
-        t.link ? h('a', {href:t.link, target:'_blank', rel:'noopener noreferrer', class:'link', style:'white-space:nowrap;font-size:14px', 'aria-label':'Open original post'}, 'Post ↗') : null))
+        t.link ? linkIcon(t.link, t.title || 'tip') : null))
       : h('p', {class:'note'}, 'No tips match.'))
     : h('div', {class:'card empty'}, h('b', null, 'No tips of your own yet.'), h('br'),
         'Tap ＋ Tip to add one, or Paste many to drop in a batch. They stay on this phone and go into your backups. Tick “tried it” once one works in your game.'),
@@ -868,20 +892,19 @@ function openTipSheet(id) {
   const text = h('textarea', {maxlength:'2000', placeholder:'The tip. Paste it in, or better, sum it up in a line or two.', style:'min-height:110px'});
   text.value = t ? t.text : '';
   const credit = h('input', {type:'text', maxlength:'100', placeholder:'e.g. @creator on Instagram', value: t ? t.credit : '', autocomplete:'off', autocapitalize:'off'});
-  const link = h('input', {type:'url', maxlength:'500', placeholder:'https://… (optional)', value: t ? t.link : '', autocomplete:'off', autocapitalize:'off', inputmode:'url'});
   let tested = t ? t.tested : false;
+  const holder = {link: t ? t.link : ''};
   const sync = () => {
-    const v = {title: title.value.trim().slice(0, 100), text: text.value.trim().slice(0, 2000), credit: credit.value.trim().slice(0, 100), link: safeLink(link.value), tested};
-    if (!t) { if (!v.text && !v.title) return; t = Object.assign({id:uid(), t:Date.now()}, v); S.tips.unshift(t); }
+    const v = {title: title.value.trim().slice(0, 100), text: text.value.trim().slice(0, 2000), credit: credit.value.trim().slice(0, 100), link: holder.link, tested};
+    if (!t) { if (!v.text && !v.title && !v.link) return; t = Object.assign({id:uid(), t:Date.now()}, v); S.tips.unshift(t); }
     else Object.assign(t, v);
     save(); renderTips(); renderBackup();
   };
   [title, text, credit].forEach(el => el.addEventListener('input', sync));
-  link.addEventListener('change', () => { if (link.value.trim() && !safeLink(link.value)) toast('That link needs to start with https://'); sync(); });
   openSheet(isNew ? 'New tip' : 'Tip', [
     foundToggle(tested, v => { tested = v; sync(); }),
-    field('Tip', text), field('Title', title), field('Where it came from', credit), field('Link to the post', link),
-    h('p', {class:'note'}, 'Saved on this phone as you type. Tip: in Instagram, Share → Copy link gets the post link.'),
+    field('Tip', text), field('Title', title), field('Where it came from', credit), field('Link to the post', linkField(holder, sync)),
+    h('p', {class:'note'}, 'Saved on this phone as you type.'),
     h('div', {class:'row'}, h('span', {style:'flex:1'}),
       h('button', {class:'btn danger sm', onclick: async () => {
         if (!t) { closeSheet(); return; }
@@ -1088,7 +1111,7 @@ function renderBackup() {
 
     h('div', {class:'card'},
       h('h3', null, 'Privacy'),
-      h('p', {class:'note'}, 'No sign-in, accounts, ads, pop-ups, trackers or Google services. The page is locked so it cannot send data anywhere. The only things that leave the app are the IGN and GTABase links, and only when you tap them. Those sites do show ads.')),
+      h('p', {class:'note'}, "No sign-in, accounts, ads, pop-ups, trackers or Google services. The page is locked so it cannot send data anywhere. Nothing leaves the app unless you tap a link: the IGN and GTABase buttons, or a 🔗 link you added yourself. Those sites, Instagram included, have their own ads and tracking once you're there.")),
 
     h('div', {class:'card'},
       h('h3', null, 'Start over'),
