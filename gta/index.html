@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f1416">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Logbook">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Leonida Logbook</title>
+<style>
+:root{--bg:#0f1416;--panel:#161e22;--panel2:#1d282d;--line:#2a3940;--text:#e8f0f1;--mute:#8ea3aa;--acc:#c6f36b;--acc2:#4fd1c5;--danger:#ff7a6b;
+--safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+[hidden]{display:none!important}
+a{color:var(--acc2)}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+
+/* header + filters */
+header.top{padding:calc(var(--safeT) + 8px) 12px 10px;background:var(--panel);border-bottom:1px solid var(--line);z-index:5}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;letter-spacing:.01em}
+.brand img{width:24px;height:24px;border-radius:6px}
+#saved{margin-left:auto;font-size:12px;color:var(--acc);font-weight:700;opacity:0;transition:opacity .4s}
+#saved.on{opacity:1}
+.filters{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:8px;margin-top:9px}
+.filters.off{display:none}
+.where{position:relative}
+.where small{position:absolute;left:11px;top:4px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.where select{padding-top:17px;padding-bottom:4px}
+select,input,textarea{font:inherit;font-size:16px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;min-width:0;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:26px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc2);outline-offset:-1px}
+textarea{min-height:74px;resize:vertical}
+input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;width:22px;height:22px;padding:0;margin:0;accent-color:var(--acc);background:none;border:0}
+.toggle{border:1px solid var(--line);border-radius:10px;padding:0 11px;font-size:13px;font-weight:700;color:var(--mute);background:var(--panel2);white-space:nowrap;min-height:44px}
+.toggle[aria-pressed="true"]{color:#0f1416;background:var(--acc);border-color:var(--acc)}
+
+/* tabs */
+main{flex:1;min-height:0;position:relative}
+.tab{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;display:none}
+.tab.on{display:block}
+#tab-map.on{display:flex;flex-direction:column;overflow:hidden}
+.pad{padding:14px 14px 28px;max-width:820px;margin:0 auto}
+nav.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border-top:1px solid var(--line);padding-bottom:var(--safeB);z-index:5}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;font-size:11px;font-weight:700;color:var(--mute);position:relative;min-height:52px}
+nav.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-selected="true"]{color:var(--acc)}
+nav.tabs .badge{position:absolute;top:6px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--danger)}
+
+/* chips */
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;white-space:nowrap;min-height:34px}
+.chip b{font-weight:800;color:var(--acc)}
+.chip[aria-pressed="true"]{border-color:var(--acc2);background:#1d3a3a}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;vertical-align:middle;margin-right:6px}
+.chip .dot{margin:0}
+
+/* map */
+.mapbar{padding:8px 10px 2px;background:var(--bg)}
+#vp{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;background:#0b1113;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#layer{position:absolute;left:0;top:0;transform-origin:0 0}
+#layer img,#layer svg.grid{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#mapImg{-webkit-user-drag:none}
+.pin{position:absolute;width:32px;height:42px;transform:translate(-50%,-100%) scale(var(--inv,1));transform-origin:50% 100%;cursor:pointer}
+.pin svg{display:block;width:32px;height:42px;filter:drop-shadow(0 2px 3px #000a)}
+.pin.found{opacity:.85}
+.pin.sel svg{filter:drop-shadow(0 0 6px var(--acc)) drop-shadow(0 2px 3px #000a)}
+.pin .lbl{position:absolute;left:30px;top:3px;white-space:nowrap;background:#0f1416e6;border:1px solid var(--line);border-radius:7px;padding:2px 7px;font-size:13px;font-weight:700;pointer-events:none}
+.pin.found .lbl{color:var(--mute);text-decoration:line-through}
+.mapCtl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}
+.mapCtl button{width:44px;height:44px;border-radius:12px;background:#161e22ee;border:1px solid var(--line);font-size:20px;font-weight:700;display:grid;place-items:center}
+.mapCtl button[aria-pressed="true"]{background:var(--acc2);color:#0f1416}
+.mapCtl button span{font-size:11px;font-weight:800}
+.fab{position:absolute;right:12px;bottom:14px;background:var(--acc);color:#0f1416;font-weight:800;border-radius:999px;padding:0 20px;height:52px;font-size:17px;box-shadow:0 6px 18px #000a}
+.fab[aria-pressed="true"]{background:var(--text)}
+.banner{position:absolute;left:10px;right:66px;top:10px;background:var(--acc);color:#0f1416;border-radius:12px;padding:9px 12px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 18px #000a}
+.banner button{margin-left:auto;background:#0f1416;color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px}
+#mapEmpty{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(300px,80%);text-align:center;color:var(--mute);background:#0f1416d9;border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14px;pointer-events:none}
+#mapEmpty b{color:var(--text)}
+.mapfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 12px;font-size:13px;color:var(--mute);background:var(--panel);border-top:1px solid var(--line)}
+.mapfoot .sp{flex:1}
+.mapfoot a,.mapfoot button.link{font-weight:700}
+
+/* general */
+h2{font-size:22px;margin:4px 0 2px}
+h2 small,.sub{font-size:13px;color:var(--mute);font-weight:600}
+h3{margin:0;font-size:17px}
+.row{display:flex;gap:8px;align-items:center}
+.row.end{justify-content:flex-end}
+.row.wrap{flex-wrap:wrap}
+.btn{border-radius:11px;padding:0 15px;min-height:44px;font-weight:800;font-size:15px;border:1px solid var(--line);background:var(--panel2)}
+.btn.pri{background:var(--acc);color:#0f1416;border-color:var(--acc)}
+.btn.danger{background:transparent;color:var(--danger);border-color:#ff7a6b66}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:38px;font-size:14px;padding:0 12px}
+.btn.wide{width:100%}
+.link{color:var(--acc2);font-weight:700;text-align:left}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0}
+.empty{color:var(--mute);text-align:center;padding:26px 14px}
+.empty b{color:var(--text)}
+.note{font-size:13px;color:var(--mute)}
+.bar{height:6px;border-radius:9px;background:var(--panel2);overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.headrow{display:flex;align-items:flex-end;gap:10px;justify-content:space-between}
+.headrow .btn{flex:none}
+
+/* check button */
+.chk{width:30px;height:30px;border-radius:9px;border:2px solid #4b5f66;display:grid;place-items:center;flex:none;position:relative}
+.chk::after{content:"";position:absolute;inset:-8px}
+.chk[aria-pressed="true"]{background:var(--acc);border-color:var(--acc)}
+.chk svg{width:18px;height:18px;stroke:#0f1416;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.chk[aria-pressed="true"] svg{opacity:1}
+
+/* table */
+.tblwrap{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;background:var(--panel2);text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding:0;white-space:nowrap}
+th button{padding:10px 8px;font-weight:800;width:100%;text-align:left;min-height:40px}
+th button[aria-sort]{color:var(--acc)}
+td{padding:8px;border-top:1px solid var(--line);vertical-align:middle}
+td:first-child,th:first-child{padding-left:10px;width:44px}
+tr.found td:nth-child(2) .link{color:var(--mute);text-decoration:line-through}
+td .sub{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-weight:500}
+td.grid{white-space:nowrap}
+
+/* checklist */
+.lhead{display:flex;align-items:center;gap:8px}
+.lhead .name{flex:1;display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;text-align:left;min-height:40px}
+.lhead .name i{font-style:normal;color:var(--mute);display:inline-block;transition:transform .15s;width:12px}
+.lhead .name[aria-expanded="true"] i{transform:rotate(90deg)}
+.count{font-size:14px;font-weight:800;color:var(--acc);white-space:nowrap}
+.more{width:40px;height:40px;border-radius:10px;font-size:20px;color:var(--mute)}
+ul.items{list-style:none;margin:4px 0 0;padding:0}
+ul.items li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+ul.items li:first-child{border-top:0}
+.itxt{flex:1;text-align:left;min-height:32px;word-break:break-word}
+li.found .itxt{color:var(--mute);text-decoration:line-through}
+.tag{display:inline-block;margin-left:8px;font-size:11px;font-weight:800;color:var(--acc2);border:1px solid #4fd1c555;border-radius:6px;padding:0 6px;text-decoration:none;vertical-align:1px}
+.addrow{display:flex;gap:8px;margin-top:8px}
+.addrow .btn{flex:none}
+
+/* tips */
+.tip h3{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.tip p{margin:6px 0 2px}
+.conf{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.conf.Likely{background:#4fd1c522;color:var(--acc2)}
+.conf.Guessing{background:#ffb45422;color:#ffb454}
+.srcs{font-size:13px;color:var(--mute);columns:2;column-gap:14px;padding-left:18px;margin:6px 0 0}
+.srcs li{margin:3px 0;break-inside:avoid}
+
+/* sheet */
+#sheetWrap{position:fixed;inset:0;z-index:50;display:none}
+#sheetWrap.on{display:block}
+.scrim{position:absolute;inset:0;background:#000a}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow:auto;background:var(--panel);border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:6px 16px calc(18px + var(--safeB));max-width:640px;margin:0 auto;animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:4px auto 8px}
+.sheetHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sheetHead .x{width:40px;height:40px;font-size:18px;color:var(--mute)}
+.field{margin:10px 0}
+.field>label,.lab{display:block;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:5px}
+.swa .row{margin-top:8px}
+.found-toggle{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);font-weight:800;font-size:16px;min-height:56px}
+.found-toggle .chk{pointer-events:none}
+.found-toggle[aria-pressed="true"]{border-color:var(--acc);background:#2a3a1c}
+.sheet p{margin:6px 0 12px}
+.stack{display:grid;gap:8px;margin-top:10px}
+
+#toast{position:fixed;left:50%;bottom:calc(76px + var(--safeB));transform:translateX(-50%) translateY(20px);background:var(--text);color:#0f1416;font-weight:800;font-size:14px;border-radius:12px;padding:10px 14px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90%;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (min-width:700px){.filters{grid-template-columns:260px 1fr auto}}
+@media (max-width:370px){.filters{grid-template-columns:1fr 1fr}.filters .toggle{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><img src="icon-180.png" alt=""> Leonida Logbook <span id="saved">Saved ✓</span></div>
+    <div class="filters">
+      <label class="where"><small>I'm in</small><select id="fArea" aria-label="Area I'm in"></select></label>
+      <input id="fSearch" type="search" placeholder="Search…" aria-label="Search" autocomplete="off" autocorrect="off" enterkeyhint="search">
+      <button id="fHide" class="toggle" aria-pressed="false">Hide found</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-map" class="tab" aria-label="Map">
+      <div class="mapbar"><div class="chips" id="mapChips"></div></div>
+      <div id="vp">
+        <div id="layer"><img id="mapImg" alt="" hidden><svg class="grid" id="grid"></svg><div id="pins"></div></div>
+        <div id="mapEmpty"><b>This is your map.</b><br>Tap <b>＋ Pin</b>, then tap where it goes. Pinch to zoom, drag to move.</div>
+        <div class="banner" id="banner" hidden><span id="bannerText"></span><button id="bannerCancel">Cancel</button></div>
+        <div class="mapCtl">
+          <button id="zIn" aria-label="Zoom in">＋</button>
+          <button id="zOut" aria-label="Zoom out">－</button>
+          <button id="zFit" aria-label="Show whole map"><span>FIT</span></button>
+          <button id="lblBtn" aria-label="Show pin names" aria-pressed="false"><span>ABC</span></button>
+        </div>
+        <button class="fab" id="addPin" aria-pressed="false">＋ Pin</button>
+      </div>
+      <div class="mapfoot">
+        <button class="link" id="photoBtn">My map photo</button>
+        <span class="sp"></span>
+        <span>Look things up:</span>
+        <a href="https://www.ign.com/maps/gta-6/leonida" target="_blank" rel="noopener noreferrer">IGN ↗</a>
+        <a href="https://www.gtabase.com/gta-6/map/" target="_blank" rel="noopener noreferrer">GTABase ↗</a>
+      </div>
+    </section>
+
+    <section id="tab-places" class="tab" aria-label="Places"><div class="pad" id="places"></div></section>
+    <section id="tab-list" class="tab" aria-label="Checklist"><div class="pad" id="list"></div></section>
+    <section id="tab-tips" class="tab" aria-label="Tips"><div class="pad" id="tips"></div></section>
+    <section id="tab-backup" class="tab" aria-label="Backup"><div class="pad" id="backup"></div></section>
+  </main>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
+    <button role="tab" data-tab="places"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11"/></svg>Places</button>
+    <button role="tab" data-tab="list"><svg viewBox="0 0 24 24"><path d="m4 6 2 2 3-3M4 13l2 2 3-3M4 20l2-1M12 7h8M12 14h8M12 20h8"/></svg>Checklist</button>
+    <button role="tab" data-tab="tips"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Tips</button>
+    <button role="tab" data-tab="backup"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></svg>Backup<span class="badge" id="bkBadge" hidden></span></button>
+  </nav>
+
+  <div id="sheetWrap"><div class="scrim" id="scrim"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+'use strict';
+/* ---------- constants ---------- */
+const KEY = 'leonida-logbook-v1';
+const APP = 'leonida-logbook';
+// Region names Rockstar announced for Leonida. Add counties yourself from the in-game map.
+const DEFAULT_AREAS = ['Vice City','Leonida Keys','Grassrivers','Port Gellhorn','Ambrosia','Mount Kalaga National Park'];
+const DEFAULT_TYPES = ['Point of interest','Collectible','Shop','Safehouse','Vehicle','Activity','Other'];
+const COLORS = ['#4fd1c5','#c6f36b','#ffb454','#ff7aa2','#8ab4ff','#d59bff','#ff8a65','#7ee0a1','#f5e663','#a3b3b9','#5ec2ff','#e6a0ff'];
+
+const TIPS_CHECKED = '16 December 2026';
+const TIPS = [
+  {t:'Bank your cash early', c:'Likely',
+   b:"Cash in your pocket is gone if you die or get busted. Drop it in a stash or your bank account whenever you can."},
+  {t:'Save by hand before big jobs', c:'Likely',
+   b:"Autosaves come after missions, and story missions can't be replayed. Keep two or three manual save slots and rotate them."},
+  {t:'Read the icons under your wanted stars', c:'Likely',
+   b:"They show what the police know about you, like your clothes, your face or your car. Change whichever one they've got, for example swap outfits, to shake them off."},
+  {t:'Scan a car before you take it', c:'Likely',
+   b:"Some cars carry trackers. Check a car with the scanner on your phone first, and don't count a car as yours until it's registered."},
+  {t:'Sell clean cars to Moses', c:'Likely',
+   b:"Guides say Moses buys cars that don't have trackers. They disagree on when he becomes available, so don't plan around a set point in the story."},
+  {t:'Use Focus in a fight', c:'Likely',
+   b:"Click both sticks (L3 and R3) to slow things down and highlight enemies, items and cash."},
+  {t:'There is no fast travel from the map', c:'Likely',
+   b:"Take a taxi or the ride app on your phone instead. Guides say you can pay a fee to skip the trip."},
+  {t:'Turn the difficulty down if you like', c:'Likely',
+   b:"The accessibility settings include options that lower enemy health and vehicle damage."},
+];
+const TIP_SOURCES = [
+  ['GamerBolt beginner tips','https://www.gamerbolt.com/gta-6-beginners-guide-tips/'],
+  ['MMO Culture beginner guide','https://mmoculture.com/tips-guides/gta-6-beginners-guide/'],
+  ['Outputlag beginner tips','https://outputlag.com/guides/gta-6-beginner-tips/'],
+  ['GTA-Top beginner guide','https://gta-top.com/en/guides/gta-6-beginner-guide'],
+  ['SixShore beginner tips','https://sixshore.com/gta-6/guides/beginner-tips/'],
+  ['Conquest Capped beginner tips','https://conquestcapped.com/guides/gta-6/beginner-tips/'],
+  ['Red Bull money guide','https://www.redbull.com/int-en/gta-6-make-money-fast-single-player-guide'],
+  ['VICE money guide','https://www.vice.com/en/article/gta-6-how-to-make-money-fast/'],
+  ['Dot Esports money guide','https://dotesports.com/gta/guides/best-ways-to-make-money-early-in-gta-6'],
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  let val;
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'value') val = v;
+    else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) { if (k == null || k === false) continue; el.append(k.nodeType ? k : String(k)); }
+  if (val !== undefined) el.value = val;
+  return el;
+}
+const CHECK_SVG = '<svg viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg>';
+function checkBtn(on, label, onToggle) {
+  const b = h('button', {class:'chk', 'aria-pressed': String(on), 'aria-label': (on ? 'Discovered: ' : 'Not discovered: ') + label});
+  b.innerHTML = CHECK_SVG;
+  b.addEventListener('click', e => { e.stopPropagation(); onToggle(); });
+  return b;
+}
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+const str = (v, max = 200) => typeof v === 'string' ? v.trim().slice(0, max) : '';
+const num01 = v => { v = Number(v); return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.5; };
+const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
+function daysAgo(t) { if (!t) return null; return Math.floor((Date.now() - t) / 864e5); }
+function fmtDate(t) { try { return new Date(t).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}); } catch { return ''; } }
+
+/* ---------- state ---------- */
+function blankUi() { return {tab:'map', area:'', q:'', hide:false, cat:'', labels:false, sort:{k:'name', d:1}, collapsed:{}, lastBackup:0, sel:null}; }
+function cleanData(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const arr = a => Array.isArray(a) ? a : [];
+  const uniq = a => { const out = []; for (const x of arr(a)) { const s = str(x, 60); if (s && !out.some(o => sameName(o, s))) out.push(s); } return out; };
+  const areas = uniq(d.areas), types = uniq(d.types);
+  const pins = arr(d.pins).filter(p => p && typeof p === 'object').map(p => ({
+    id: str(p.id, 40) || uid(), x: num01(p.x), y: num01(p.y), name: str(p.name, 80) || 'Pin',
+    type: str(p.type, 60), area: str(p.area, 60), note: str(p.note, 1000), found: !!p.found, t: Number(p.t) || Date.now()}));
+  const lists = arr(d.lists).filter(l => l && typeof l === 'object').map(l => ({id: str(l.id, 40) || uid(), name: str(l.name, 60) || 'Checklist'}));
+  const lids = new Set(lists.map(l => l.id));
+  const items = arr(d.items).filter(i => i && typeof i === 'object' && lids.has(i.list)).map(i => ({
+    id: str(i.id, 40) || uid(), list: i.list, text: str(i.text, 200) || 'Item', area: str(i.area, 60), found: !!i.found, t: Number(i.t) || Date.now()}));
+  for (const o of [...pins, ...items]) if (o.area && !areas.some(a => sameName(a, o.area))) areas.push(o.area);
+  for (const p of pins) if (p.type && !types.some(t => sameName(t, p.type))) types.push(p.type);
+  return {areas, types, pins, lists, items};
+}
+function normalize(o) {
+  const d = cleanData(o);
+  if (!d.areas.length) d.areas = [...DEFAULT_AREAS];
+  if (!d.types.length) d.types = [...DEFAULT_TYPES];
+  const ui = Object.assign(blankUi(), o && typeof o.ui === 'object' ? o.ui : {});
+  if (typeof ui.q !== 'string') ui.q = '';
+  if (!ui.sort || typeof ui.sort !== 'object') ui.sort = {k:'name', d:1};
+  if (!ui.collapsed || typeof ui.collapsed !== 'object') ui.collapsed = {};
+  ui.sel = null;
+  return Object.assign({v:1}, d, {ui});
+}
+function load() { try { const raw = localStorage.getItem(KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) {} return normalize({}); }
+let S = load();
+let storageOk = true;
+function saveQuiet() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; }
+  catch (e) { storageOk = false; toast("Couldn't save on this phone. Save a backup now."); }
+}
+let savedT;
+function save() {
+  saveQuiet();
+  if (!storageOk) return;
+  const el = $('#saved'); el.classList.add('on'); clearTimeout(savedT); savedT = setTimeout(() => el.classList.remove('on'), 1200);
+}
+function commit() { save(); renderAll(); }
+
+/* ---------- filters ---------- */
+function inArea(o) { const a = S.ui.area; if (!a) return true; if (a === '__none') return !o.area; return !o.area || o.area === a; }
+function inSearch(...f) { const q = S.ui.q.trim().toLowerCase(); if (!q) return true; return f.some(x => x && x.toLowerCase().includes(q)); }
+function inCat(p) { const c = S.ui.cat; if (!c) return true; return c === '__none' ? !p.type : p.type === c; }
+const pinVisible = p => inArea(p) && inCat(p) && inSearch(p.name, p.note, p.type, p.area) && !(S.ui.hide && p.found);
+function typeColor(t) { if (!t) return '#a3b3b9'; const i = S.types.findIndex(x => x === t); return COLORS[(i < 0 ? t.length : i) % COLORS.length]; }
+function gridRef(p) { return String.fromCharCode(65 + Math.min(9, Math.floor(p.x * 10))) + (Math.min(9, Math.floor(p.y * 10)) + 1); }
+function addName(listName, v) {
+  const arr = S[listName]; const ex = arr.find(a => sameName(a, v));
+  if (ex) return ex; arr.push(v); return v;
+}
+
+function renderFilters() {
+  if (S.ui.area && S.ui.area !== '__none' && !S.areas.includes(S.ui.area)) S.ui.area = '';
+  const sel = $('#fArea');
+  sel.replaceChildren(h('option', {value:''}, 'All areas'), ...S.areas.map(a => h('option', {value:a}, a)),
+    h('option', {value:'__none'}, 'No area set'), h('option', {value:'__add'}, '＋ Add area or county…'));
+  sel.value = S.ui.area;
+  $('#fHide').setAttribute('aria-pressed', String(S.ui.hide));
+  $('.filters').classList.toggle('off', S.ui.tab === 'tips' || S.ui.tab === 'backup');
+}
+$('#fArea').addEventListener('change', e => {
+  const v = e.target.value;
+  if (v === '__add') { e.target.value = S.ui.area; askName('Add an area or county', 'e.g. a county name from the game', n => { S.ui.area = addName('areas', n); commit(); toast('Added ' + S.ui.area); }); return; }
+  S.ui.area = v; commit();
+});
+$('#fSearch').addEventListener('input', e => { S.ui.q = e.target.value; saveQuiet(); renderAll(); });
+$('#fHide').addEventListener('click', () => { S.ui.hide = !S.ui.hide; commit(); toast(S.ui.hide ? 'Found items hidden' : 'Showing found items'); });
+
+/* ---------- sheet ---------- */
+let sheetOnClose = null;
+function openSheet(title, kids, onClose) {
+  const prev = sheetOnClose; sheetOnClose = null; prev && prev();
+  $('#sheet').replaceChildren(h('div', {class:'grab'}),
+    h('div', {class:'sheetHead'}, h('h3', null, title), h('button', {class:'x', 'aria-label':'Close', onclick: closeSheet}, '✕')), ...kids);
+  $('#sheet').scrollTop = 0;
+  $('#sheetWrap').classList.add('on');
+  sheetOnClose = onClose || null;
+}
+function closeSheet() { $('#sheetWrap').classList.remove('on'); const f = sheetOnClose; sheetOnClose = null; f && f(); }
+$('#scrim').addEventListener('click', closeSheet);
+function confirmSheet(title, msg, okLabel, danger) {
+  return new Promise(res => {
+    let done = false;
+    const fin = v => { done = true; closeSheet(); res(v); };
+    openSheet(title, [h('p', null, msg), h('div', {class:'row end'},
+      h('button', {class:'btn ghost', onclick: () => fin(false)}, 'Cancel'),
+      h('button', {class:'btn ' + (danger ? 'danger' : 'pri'), onclick: () => fin(true)}, okLabel))], () => { if (!done) res(false); });
+  });
+}
+function askName(title, placeholder, onOk) {
+  const inp = h('input', {type:'text', placeholder, maxlength:'60', enterkeyhint:'done', autocomplete:'off'});
+  const go = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } closeSheet(); onOk(v); };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  openSheet(title, [inp, h('div', {class:'row end', style:'margin-top:12px'},
+    h('button', {class:'btn ghost', onclick: closeSheet}, 'Cancel'), h('button', {class:'btn pri', onclick: go}, 'Add'))]);
+  inp.focus();
+}
+function field(label, ...kids) { return h('div', {class:'field'}, h('label', null, label), ...kids); }
+function selectWithAdd(getOpts, val, noneLabel, addLabel, listName, onChange) {
+  const sel = h('select');
+  const fill = v => { sel.replaceChildren(h('option', {value:''}, noneLabel), ...getOpts().map(o => h('option', {value:o}, o)), h('option', {value:'__add'}, addLabel)); sel.value = v; };
+  fill(val);
+  let prev = val;
+  const inp = h('input', {type:'text', maxlength:'60', placeholder:'Name', enterkeyhint:'done'});
+  const addRow = h('div', {class:'row', hidden:true});
+  const ok = () => { const v = inp.value.trim(); if (!v) return; const nv = addName(listName, v); fill(nv); prev = nv; addRow.hidden = true; inp.value = ''; onChange(nv); };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
+  addRow.append(inp, h('button', {class:'btn pri sm', onclick: ok}, 'Add'));
+  sel.addEventListener('change', () => {
+    if (sel.value === '__add') { sel.value = prev; addRow.hidden = false; inp.focus(); return; }
+    prev = sel.value; onChange(sel.value);
+  });
+  return h('div', {class:'swa'}, sel, addRow);
+}
+function foundToggle(on, onChange) {
+  const b = h('button', {class:'found-toggle', 'aria-pressed': String(on)});
+  const draw = v => { b.setAttribute('aria-pressed', String(v)); const c = h('span', {class:'chk', 'aria-pressed': String(v)}); c.innerHTML = CHECK_SVG; b.replaceChildren(c, v ? 'Discovered' : 'Not discovered yet'); };
+  draw(on);
+  b.addEventListener('click', () => { on = !on; draw(on); onChange(on); });
+  return b;
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t) {
+  if (!['map','places','list','tips','backup'].includes(t)) t = 'map';
+  S.ui.tab = t; saveQuiet();
+  document.querySelectorAll('.tab').forEach(s => s.classList.toggle('on', s.id === 'tab-' + t));
+  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  renderFilters();
+  if (t !== 'map') setMode(null);
+  if (t === 'map') requestAnimationFrame(() => { if (!fitted) fit(); else apply(); });
+}
+
+/* ---------- map ---------- */
+const vp = $('#vp'), layer = $('#layer'), img = $('#mapImg'), grid = $('#grid'), pinsEl = $('#pins');
+let T = {s:1, tx:0, ty:0}, B = {w:1000, h:1000}, fitS = 1, fitted = false, userMoved = false, mode = null, mapUrl = null;
+const PIN_SVG = f => `<svg viewBox="0 0 32 42"><path d="M16 1.5C8 1.5 1.5 7.9 1.5 15.8 1.5 26.6 16 40.5 16 40.5s14.5-13.9 14.5-24.7C30.5 7.9 24 1.5 16 1.5z" style="fill:${f ? '#5d6e74' : 'var(--c)'}" stroke="#0b1012" stroke-width="2"/>${f ? '<path d="M9.5 16l4.5 4.5 8.5-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' : '<circle cx="16" cy="15.5" r="5" fill="#0b1012"/>'}</svg>`;
+
+function setBase(w, hh) {
+  B = {w, h: hh}; layer.style.width = w + 'px'; layer.style.height = hh + 'px';
+  drawGrid(); fitted = false; userMoved = false;
+  if (S.ui.tab === 'map') fit();
+  renderPins();
+}
+function drawGrid() {
+  const hasImg = !img.hidden, {w, h: hh} = B, fs = Math.round(Math.min(w, hh) / 34);
+  let s = hasImg ? '' : `<rect width="${w}" height="${hh}" fill="#13222a"/>`;
+  const stroke = hasImg ? 'rgba(255,255,255,.28)' : '#2a3e47';
+  for (let i = 0; i <= 10; i++) {
+    const x = w * i / 10, y = hh * i / 10;
+    s += `<line x1="${x}" y1="0" x2="${x}" y2="${hh}" stroke="${stroke}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+    s += `<line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="${stroke}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  }
+  const lab = hasImg ? 'rgba(255,255,255,.65)' : '#4f6872';
+  for (let i = 0; i < 10; i++) {
+    s += `<text x="${w * (i + .5) / 10}" y="${fs * 1.2}" font-size="${fs}" fill="${lab}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="700">${String.fromCharCode(65 + i)}</text>`;
+    s += `<text x="${fs * .5}" y="${hh * (i + .5) / 10 + fs * .35}" font-size="${fs}" fill="${lab}" font-family="-apple-system,sans-serif" font-weight="700">${i + 1}</text>`;
+  }
+  grid.setAttribute('viewBox', `0 0 ${w} ${hh}`); grid.innerHTML = s;
+}
+function fit() {
+  const r = vp.getBoundingClientRect(); if (!r.width || !r.height) return;
+  fitS = Math.min(r.width / B.w, r.height / B.h);
+  T.s = fitS; T.tx = (r.width - B.w * fitS) / 2; T.ty = (r.height - B.h * fitS) / 2;
+  fitted = true; apply();
+}
+const clampS = s => Math.min(fitS * 16, Math.max(fitS * 0.6, s));
+function apply() { layer.style.transform = `translate(${T.tx}px,${T.ty}px) scale(${T.s})`; layer.style.setProperty('--inv', (1 / T.s).toFixed(5)); }
+function zoomAt(f, mx, my) { const s = clampS(T.s * f), cx = (mx - T.tx) / T.s, cy = (my - T.ty) / T.s; T.s = s; T.tx = mx - cx * s; T.ty = my - cy * s; userMoved = true; apply(); }
+function zoomCenter(f) { const r = vp.getBoundingClientRect(); zoomAt(f, r.width / 2, r.height / 2); }
+$('#zIn').addEventListener('click', () => zoomCenter(1.6));
+$('#zOut').addEventListener('click', () => zoomCenter(1 / 1.6));
+$('#zFit').addEventListener('click', () => { fit(); userMoved = false; });
+$('#lblBtn').addEventListener('click', () => { S.ui.labels = !S.ui.labels; saveQuiet(); renderPins(); });
+['gesturestart','gesturechange'].forEach(ev => vp.addEventListener(ev, e => e.preventDefault()));
+vp.addEventListener('wheel', e => { e.preventDefault(); const r = vp.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.0022), e.clientX - r.left, e.clientY - r.top); }, {passive:false});
+
+const ptrs = new Map(); let gest = null;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+vp.addEventListener('pointerdown', e => {
+  if (e.target.closest('.mapCtl,.fab,.banner')) return;
+  try { vp.setPointerCapture(e.pointerId); } catch {}
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (ptrs.size === 1) gest = {type:'pan', sx:e.clientX, sy:e.clientY, tx:T.tx, ty:T.ty, moved:false, target:e.target};
+  else if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()], r = vp.getBoundingClientRect();
+    const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+    gest = {type:'pinch', d0: Math.max(1, dist(a, b)), s0:T.s, cx:(mx - T.tx) / T.s, cy:(my - T.ty) / T.s};
+  }
+});
+vp.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId) || !gest) return;
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (gest.type === 'pan' && ptrs.size === 1) {
+    const dx = e.clientX - gest.sx, dy = e.clientY - gest.sy;
+    if (!gest.moved && Math.hypot(dx, dy) > 8) gest.moved = true;
+    if (gest.moved) { T.tx = gest.tx + dx; T.ty = gest.ty + dy; userMoved = true; apply(); }
+  } else if (gest.type === 'pinch' && ptrs.size >= 2) {
+    const [a, b] = [...ptrs.values()], r = vp.getBoundingClientRect();
+    const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+    T.s = clampS(gest.s0 * dist(a, b) / gest.d0); T.tx = mx - gest.cx * T.s; T.ty = my - gest.cy * T.s; userMoved = true; apply();
+  }
+});
+function endPtr(e) {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  if (gest && gest.type === 'pan' && !gest.moved && e.type === 'pointerup' && ptrs.size === 0) onMapTap(e, gest.target);
+  if (ptrs.size === 1 && gest && gest.type === 'pinch') { const [p] = [...ptrs.values()]; gest = {type:'pan', sx:p.x, sy:p.y, tx:T.tx, ty:T.ty, moved:true}; }
+  if (ptrs.size === 0) gest = null;
+}
+vp.addEventListener('pointerup', endPtr);
+vp.addEventListener('pointercancel', endPtr);
+
+function toContent(e) { const r = vp.getBoundingClientRect(); return {x: (e.clientX - r.left - T.tx) / T.s / B.w, y: (e.clientY - r.top - T.ty) / T.s / B.h}; }
+function onMapTap(e, target) {
+  const c = toContent(e), inside = c.x >= 0 && c.x <= 1 && c.y >= 0 && c.y <= 1;
+  if (mode && mode.kind === 'add') {
+    if (!inside) return toast('Tap inside the map');
+    const area = S.ui.area && S.ui.area !== '__none' ? S.ui.area : '';
+    const type = S.ui.cat && S.ui.cat !== '__none' ? S.ui.cat : (S.types[0] || '');
+    const p = {id:uid(), x:c.x, y:c.y, name:'Pin ' + (S.pins.length + 1), type, area, note:'', found:false, t:Date.now()};
+    S.pins.push(p); setMode(null); commit(); openPinSheet(p.id, true); return;
+  }
+  if (mode && mode.kind === 'move') {
+    if (!inside) return toast('Tap inside the map');
+    const p = S.pins.find(x => x.id === mode.id); setMode(null);
+    if (p) { p.x = c.x; p.y = c.y; commit(); openPinSheet(p.id); toast('Pin moved'); }
+    return;
+  }
+  const pinEl = target && target.closest && target.closest('.pin');
+  if (pinEl) openPinSheet(pinEl.dataset.id);
+}
+function setMode(m) {
+  mode = m;
+  $('#banner').hidden = !m;
+  $('#bannerText').textContent = !m ? '' : m.kind === 'add' ? 'Tap the map where the pin goes' : 'Tap the new spot for this pin';
+  $('#addPin').setAttribute('aria-pressed', String(!!(m && m.kind === 'add')));
+  $('#addPin').textContent = m && m.kind === 'add' ? 'Cancel' : '＋ Pin';
+}
+$('#addPin').addEventListener('click', () => setMode(mode && mode.kind === 'add' ? null : {kind:'add'}));
+$('#bannerCancel').addEventListener('click', () => setMode(null));
+
+function renderPins() {
+  const frag = document.createDocumentFragment();
+  for (const p of S.pins) {
+    if (!pinVisible(p) && S.ui.sel !== p.id) continue;
+    const el = h('div', {class:'pin' + (p.found ? ' found' : '') + (S.ui.sel === p.id ? ' sel' : ''), 'data-id':p.id,
+      style:`left:${p.x * B.w}px;top:${p.y * B.h}px;--c:${typeColor(p.type)}`});
+    el.innerHTML = PIN_SVG(p.found);
+    if (S.ui.labels || S.ui.sel === p.id) el.append(h('span', {class:'lbl'}, p.name));
+    frag.append(el);
+  }
+  pinsEl.replaceChildren(frag);
+  $('#mapEmpty').hidden = S.pins.length > 0;
+  $('#lblBtn').setAttribute('aria-pressed', String(S.ui.labels));
+}
+function focusPin(id) {
+  const p = S.pins.find(x => x.id === id); if (!p) return;
+  if (!pinVisible(p)) { S.ui.cat = ''; S.ui.q = ''; $('#fSearch').value = ''; if (!inArea(p)) S.ui.area = ''; if (S.ui.hide && p.found) S.ui.hide = false; commit(); }
+  showTab('map');
+  requestAnimationFrame(() => {
+    if (!fitted) fit();
+    const r = vp.getBoundingClientRect();
+    T.s = clampS(Math.max(T.s, fitS * 3)); T.tx = r.width / 2 - p.x * B.w * T.s; T.ty = r.height / 2 - p.y * B.h * T.s;
+    userMoved = true; apply(); S.ui.sel = id; renderPins();
+  });
+}
+
+/* category chips (shared by Map + Places) */
+function catCounts() {
+  const m = new Map(); let n = 0, f = 0;
+  for (const p of S.pins) {
+    if (!inArea(p)) continue;
+    const k = p.type || '__none'; const c = m.get(k) || {n:0, f:0}; c.n++; n++; if (p.found) { c.f++; f++; } m.set(k, c);
+  }
+  return {m, n, f};
+}
+function chipsFor() {
+  const {m, n, f} = catCounts();
+  const chip = (label, cf, cn, val, color) => h('button', {class:'chip', 'aria-pressed': String(S.ui.cat === val),
+    onclick: () => { S.ui.cat = S.ui.cat === val ? '' : val; commit(); }},
+    color ? h('span', {class:'dot', style:`background:${color}`}) : null, label, ' ', h('b', null, `${cf}/${cn}`));
+  const out = [chip('All', f, n, '')];
+  const keys = [...m.keys()].sort((a, b) => (S.types.indexOf(a) + 1 || 999) - (S.types.indexOf(b) + 1 || 999));
+  if (S.ui.cat && !m.has(S.ui.cat)) keys.push(S.ui.cat);
+  for (const k of keys) { const c = m.get(k) || {n:0, f:0}; out.push(chip(k === '__none' ? 'No type' : k, c.f, c.n, k, typeColor(k === '__none' ? '' : k))); }
+  return out;
+}
+function renderMapChips() { $('#mapChips').replaceChildren(...(S.pins.length ? chipsFor() : [h('span', {class:'note'}, 'Found counts for each type show up here.')])); }
+
+/* pin sheet */
+function openPinSheet(id, isNew) {
+  const p = S.pins.find(x => x.id === id); if (!p) return;
+  S.ui.sel = id; renderPins();
+  const name = h('input', {type:'text', value:p.name, maxlength:'80', enterkeyhint:'done', autocomplete:'off'});
+  name.addEventListener('input', () => { p.name = name.value.trim() || 'Pin'; save(); renderPins(); renderPlaces(); });
+  name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); });
+  const note = h('textarea', {maxlength:'1000', placeholder:'What is here? How do you get in?'}, '');
+  note.value = p.note;
+  note.addEventListener('input', () => { p.note = note.value.slice(0, 1000); save(); renderPlaces(); });
+  openSheet(isNew ? 'New pin' : 'Pin', [
+    foundToggle(p.found, v => { p.found = v; commit(); }),
+    field('Name', name),
+    h('div', {class:'row', style:'gap:10px;align-items:flex-start'},
+      h('div', {style:'flex:1;min-width:0'}, field('Type', selectWithAdd(() => S.types, p.type, 'No type', '＋ New type…', 'types', v => { p.type = v; commit(); }))),
+      h('div', {style:'flex:1;min-width:0'}, field('Area', selectWithAdd(() => S.areas, p.area, 'No area', '＋ New area or county…', 'areas', v => { p.area = v; commit(); })))),
+    field('Notes', note),
+    h('p', {class:'note'}, `Grid ${gridRef(p)}. Saved on this phone as you type.`),
+    h('div', {class:'row wrap'},
+      h('button', {class:'btn sm', onclick: () => { closeSheet(); showTab('map'); setMode({kind:'move', id}); }}, 'Move pin'),
+      h('button', {class:'btn sm', onclick: () => { closeSheet(); focusPin(id); }}, 'Show on map'),
+      h('span', {style:'flex:1'}),
+      h('button', {class:'btn danger sm', onclick: async () => {
+        if (await confirmSheet('Delete this pin?', `“${p.name}” will be removed from this phone.`, 'Delete', true)) {
+          S.pins = S.pins.filter(x => x.id !== id); commit(); toast('Pin deleted');
+        } else openPinSheet(id);
+      }}, 'Delete')),
+    h('button', {class:'btn pri wide', style:'margin-top:12px', onclick: closeSheet}, 'Done'),
+  ], () => { S.ui.sel = null; renderPins(); });
+  if (isNew) { name.focus(); name.select(); }
+}
+
+/* map photo (kept in IndexedDB on this phone only) */
+function idb() {
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error('no idb'));
+    const r = indexedDB.open('leonida-logbook', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function idbOp(fn, mode) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('kv', mode); const q = fn(tx.objectStore('kv')); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }); }
+const idbGet = k => idbOp(s => s.get(k), 'readonly');
+const idbSet = (k, v) => idbOp(s => s.put(v, k), 'readwrite');
+const idbDel = k => idbOp(s => s.delete(k), 'readwrite');
+
+function showMapBlob(blob, w, hh) {
+  if (mapUrl) URL.revokeObjectURL(mapUrl);
+  mapUrl = URL.createObjectURL(blob); img.src = mapUrl; img.hidden = false; setBase(w, hh);
+}
+async function loadMapFile(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.src = url; await im.decode();
+    let w = im.naturalWidth, hh = im.naturalHeight; const k = Math.min(1, 3000 / Math.max(w, hh));
+    w = Math.round(w * k); hh = Math.round(hh * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = hh;
+    c.getContext('2d').drawImage(im, 0, 0, w, hh);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86));
+    if (!blob) throw new Error('encode');
+    await idbSet('map', {type:'image/jpeg', buf: await blob.arrayBuffer(), w, h: hh});
+    showMapBlob(blob, w, hh);
+    toast(S.pins.length ? 'Map photo loaded. Use Move pin on any pin that sits in the wrong spot.' : 'Map photo loaded');
+  } catch (e) { toast("Couldn't load that picture"); }
+  finally { URL.revokeObjectURL(url); }
+}
+async function restoreMapImage() {
+  try { const m = await idbGet('map'); if (m && m.buf) { showMapBlob(new Blob([m.buf], {type:m.type}), m.w, m.h); return; } } catch {}
+  img.hidden = true; setBase(1000, 1000);
+}
+$('#photoBtn').addEventListener('click', () => {
+  const file = h('input', {type:'file', accept:'image/*', hidden:true});
+  file.addEventListener('change', () => { if (file.files[0]) { closeSheet(); loadMapFile(file.files[0]); } });
+  openSheet('My map photo', [
+    h('p', null, "Take a screenshot or photo of your own in-game map and load it here. Pins sit on top of it. The picture stays on this phone. It's never uploaded, and a backup only includes it if you tick the box."),
+    h('p', {class:'note'}, 'Use a picture of the whole map so the grid lines up. If you swap pictures later, pins keep their spot as a share of the width and height, so check them afterwards.'),
+    file,
+    h('div', {class:'stack'},
+      h('button', {class:'btn pri wide', onclick: () => file.click()}, img.hidden ? 'Choose a picture' : 'Replace picture'),
+      img.hidden ? null : h('button', {class:'btn danger wide', onclick: async () => { closeSheet(); try { await idbDel('map'); } catch {} img.hidden = true; if (mapUrl) URL.revokeObjectURL(mapUrl); mapUrl = null; setBase(1000, 1000); toast('Back to the plain grid'); }}, 'Remove picture, use plain grid')),
+  ]);
+});
+
+/* ---------- places table ---------- */
+function renderPlaces() {
+  const root = $('#places');
+  const {n, f} = catCounts();
+  const k = S.ui.sort.k, d = S.ui.sort.d;
+  const key = p => k === 'found' ? (p.found ? 1 : 0) : k === 'grid' ? gridRef(p).replace(/^([A-J])(\d)$/, '$10$2') : (p[k] || '￿').toLowerCase();
+  const rows = S.pins.filter(pinVisible).sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * d || a.name.localeCompare(b.name); });
+  const areaLabel = !S.ui.area ? '' : S.ui.area === '__none' ? ' with no area' : ' in ' + S.ui.area;
+  const kids = [h('div', {class:'headrow'}, h('div', null, h('h2', null, 'Places'), h('div', {class:'sub'}, `Found ${f} of ${n}${areaLabel}`)),
+    h('button', {class:'btn sm', onclick: () => { showTab('map'); setMode({kind:'add'}); }}, '＋ Pin'))];
+  if (n) kids.push(h('div', {class:'bar'}, h('i', {style:`width:${n ? f / n * 100 : 0}%`})));
+  if (!S.pins.length) {
+    kids.push(h('div', {class:'empty'}, h('b', null, 'No places yet.'), h('br'), 'Drop a pin on the Map tab and it shows up here, ready to sort and filter.'));
+  } else {
+    kids.push(h('div', {class:'chips', style:'margin-top:8px'}, ...chipsFor()));
+    if (!rows.length) {
+      kids.push(h('div', {class:'empty'}, 'Nothing matches. Try ', h('b', null, 'All areas'), ', clear the search, or turn off ', h('b', null, 'Hide found'), '.'));
+    } else {
+      const th = (label, kk) => h('th', null, h('button', {'aria-sort': k === kk ? (d > 0 ? 'ascending' : 'descending') : null,
+        onclick: () => { S.ui.sort = {k:kk, d: k === kk ? -d : 1}; saveQuiet(); renderPlaces(); }}, label + (k === kk ? (d > 0 ? ' ▲' : ' ▼') : '')));
+      kids.push(h('div', {class:'tblwrap'}, h('table', null,
+        h('thead', null, h('tr', null, th('✓', 'found'), th('Name', 'name'), th('Type', 'type'), th('Area', 'area'), th('Grid', 'grid'))),
+        h('tbody', null, rows.map(p => h('tr', {class: p.found ? 'found' : ''},
+          h('td', null, checkBtn(p.found, p.name, () => { p.found = !p.found; commit(); })),
+          h('td', null, h('button', {class:'link', onclick: () => openPinSheet(p.id)}, p.name), p.note ? h('div', {class:'sub'}, p.note) : null),
+          h('td', null, h('span', {class:'dot', style:`background:${typeColor(p.type)}`}), p.type || '—'),
+          h('td', null, p.area || '—'),
+          h('td', {class:'grid'}, h('button', {class:'link', onclick: () => focusPin(p.id), 'aria-label': 'Show ' + p.name + ' on map'}, gridRef(p) + ' ›')))))
+      )));
+      if (S.ui.hide) { const hid = S.pins.filter(p => p.found && inArea(p) && inCat(p) && inSearch(p.name, p.note, p.type, p.area)).length; if (hid) kids.push(h('p', {class:'note'}, `${hid} found ${hid === 1 ? 'place' : 'places'} hidden.`)); }
+    }
+  }
+  root.replaceChildren(...kids);
+}
+
+/* ---------- checklist ---------- */
+function renderList() {
+  const root = $('#list');
+  let tn = 0, tf = 0;
+  const cards = [];
+  for (const l of S.lists) {
+    const all = S.items.filter(i => i.list === l.id && inArea(i));
+    const f = all.filter(i => i.found).length; tn += all.length; tf += f;
+    const matching = all.filter(i => inSearch(i.text, i.area, l.name));
+    const vis = matching.filter(i => !(S.ui.hide && i.found));
+    if (S.ui.q.trim() && !matching.length) continue;
+    const open = !S.ui.collapsed[l.id];
+    const inp = h('input', {type:'text', placeholder:'Add an item…', maxlength:'200', enterkeyhint:'done', 'data-add': l.id, autocomplete:'off'});
+    const add = () => {
+      const v = inp.value.trim(); if (!v) return;
+      S.items.push({id:uid(), list:l.id, text:v, area: S.ui.area && S.ui.area !== '__none' ? S.ui.area : '', found:false, t:Date.now()});
+      commit(); const n = document.querySelector(`[data-add="${l.id}"]`); n && n.focus();
+    };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+    const hiddenN = matching.length - vis.length;
+    cards.push(h('section', {class:'card'},
+      h('div', {class:'lhead'},
+        h('button', {class:'name', 'aria-expanded': String(open), onclick: () => { S.ui.collapsed[l.id] = open; saveQuiet(); renderList(); }}, h('i', null, '›'), l.name),
+        h('span', {class:'count'}, `${f}/${all.length}`),
+        h('button', {class:'more', 'aria-label':'Edit ' + l.name, onclick: () => openListSheet(l.id)}, '⋯')),
+      h('div', {class:'bar'}, h('i', {style:`width:${all.length ? f / all.length * 100 : 0}%`})),
+      open ? [
+        vis.length ? h('ul', {class:'items'}, vis.map(i => h('li', {class: i.found ? 'found' : ''},
+          checkBtn(i.found, i.text, () => { i.found = !i.found; commit(); }),
+          h('button', {class:'itxt', onclick: () => openItemSheet(i.id)}, i.text, i.area ? h('span', {class:'tag'}, i.area) : null)))) :
+          h('p', {class:'note'}, all.length ? 'Nothing to show here with the current filters.' : 'No items yet.'),
+        hiddenN ? h('p', {class:'note'}, `${hiddenN} found ${hiddenN === 1 ? 'item' : 'items'} hidden.`) : null,
+        h('div', {class:'addrow'}, inp, h('button', {class:'btn pri', onclick: add}, 'Add')),
+      ] : null));
+  }
+  const areaLabel = !S.ui.area ? '' : S.ui.area === '__none' ? ' with no area' : ' in ' + S.ui.area + ' (plus items with no area)';
+  const kids = [h('div', {class:'headrow'},
+    h('div', null, h('h2', null, 'Checklist'), S.lists.length ? h('div', {class:'sub'}, `Found ${tf} of ${tn}${areaLabel}`) : null),
+    h('button', {class:'btn sm', onclick: () => askName('New category', 'e.g. Story, Side jobs, Collectibles', n => { const l = {id:uid(), name:n}; S.lists.push(l); commit(); const x = document.querySelector(`[data-add="${l.id}"]`); x && x.focus(); })}, '＋ Category'))];
+  if (!S.lists.length) kids.push(h('div', {class:'card empty'}, h('b', null, 'Your checklist is empty.'), h('br'),
+    'Add a category first, like Story, Side jobs or Collectibles, then add items under it. Every item gets a Discovered tick that saves straight away.'));
+  else if (!cards.length) kids.push(h('div', {class:'empty'}, 'Nothing matches your search.'));
+  kids.push(...cards);
+  root.replaceChildren(...kids);
+}
+function openItemSheet(id) {
+  const i = S.items.find(x => x.id === id); if (!i) return;
+  const t = h('input', {type:'text', value:i.text, maxlength:'200', enterkeyhint:'done', autocomplete:'off'});
+  t.addEventListener('input', () => { i.text = t.value.trim() || 'Item'; save(); renderList(); });
+  t.addEventListener('keydown', e => { if (e.key === 'Enter') t.blur(); });
+  const listSel = h('select', null, S.lists.map(l => h('option', {value:l.id}, l.name))); listSel.value = i.list;
+  listSel.addEventListener('change', () => { i.list = listSel.value; commit(); });
+  openSheet('Checklist item', [
+    foundToggle(i.found, v => { i.found = v; commit(); }),
+    field('Item', t),
+    h('div', {class:'row', style:'gap:10px;align-items:flex-start'},
+      h('div', {style:'flex:1;min-width:0'}, field('Area', selectWithAdd(() => S.areas, i.area, 'Anywhere', '＋ New area or county…', 'areas', v => { i.area = v; commit(); }))),
+      h('div', {style:'flex:1;min-width:0'}, field('Category', listSel))),
+    h('div', {class:'row'}, h('span', {style:'flex:1'}),
+      h('button', {class:'btn danger sm', onclick: async () => {
+        if (await confirmSheet('Delete this item?', `“${i.text}” will be removed from this phone.`, 'Delete', true)) { S.items = S.items.filter(x => x.id !== id); commit(); toast('Item deleted'); }
+        else openItemSheet(id);
+      }}, 'Delete')),
+    h('button', {class:'btn pri wide', style:'margin-top:12px', onclick: closeSheet}, 'Done'),
+  ]);
+}
+function openListSheet(id) {
+  const l = S.lists.find(x => x.id === id); if (!l) return;
+  const idx = S.lists.indexOf(l), count = S.items.filter(i => i.list === id).length;
+  const t = h('input', {type:'text', value:l.name, maxlength:'60', enterkeyhint:'done', autocomplete:'off'});
+  t.addEventListener('input', () => { l.name = t.value.trim() || 'Checklist'; save(); renderList(); });
+  t.addEventListener('keydown', e => { if (e.key === 'Enter') t.blur(); });
+  const move = dlt => { const j = idx + dlt; if (j < 0 || j >= S.lists.length) return; S.lists.splice(idx, 1); S.lists.splice(j, 0, l); commit(); openListSheet(id); };
+  const markAll = v => { S.items.forEach(i => { if (i.list === id) i.found = v; }); commit(); toast(v ? 'All ticked' : 'All unticked'); };
+  openSheet('Category', [
+    field('Name', t),
+    h('div', {class:'row wrap'},
+      h('button', {class:'btn sm', disabled: idx === 0 || null, onclick: () => move(-1)}, '↑ Move up'),
+      h('button', {class:'btn sm', disabled: idx === S.lists.length - 1 || null, onclick: () => move(1)}, '↓ Move down'),
+      h('button', {class:'btn sm', onclick: async () => { if (await confirmSheet('Untick everything?', `Every item in “${l.name}” goes back to not discovered.`, 'Untick all', true)) markAll(false); else openListSheet(id); }}, 'Untick all')),
+    h('div', {class:'row', style:'margin-top:12px'}, h('span', {style:'flex:1'}),
+      h('button', {class:'btn danger sm', onclick: async () => {
+        if (await confirmSheet('Delete this category?', `“${l.name}” and its ${count} ${count === 1 ? 'item' : 'items'} will be removed from this phone.`, 'Delete', true)) {
+          S.lists = S.lists.filter(x => x.id !== id); S.items = S.items.filter(i => i.list !== id); commit(); toast('Category deleted');
+        } else openListSheet(id);
+      }}, 'Delete category')),
+    h('button', {class:'btn pri wide', style:'margin-top:12px', onclick: closeSheet}, 'Done'),
+  ]);
+}
+
+/* ---------- tips ---------- */
+function renderTips() {
+  $('#tips').replaceChildren(
+    h('h2', null, 'Tips'),
+    h('p', {class:'sub'}, `Short, spoiler-light and in our own words. Last checked ${TIPS_CHECKED}.`),
+    ...TIPS.map(t => h('div', {class:'card tip'}, h('h3', null, h('span', null, t.t), h('span', {class:'conf ' + t.c}, t.c)), h('p', null, t.b))),
+    h('div', {class:'card'},
+      h('h3', null, 'How these were checked'),
+      h('p', {class:'note'}, "Each tip only made the list if several independent player guides agreed on it, as of the date above. “Likely” means they agree, but the guides are fan-written and they don't always match on details, so expect a few to be off. Item names and money amounts were left out on purpose because guides disagree on them."),
+      h('p', {class:'note', style:'margin-bottom:2px'}, 'Guides compared:'),
+      h('ul', {class:'srcs'}, TIP_SOURCES.map(([n, u]) => h('li', null, h('a', {href:u, target:'_blank', rel:'noopener noreferrer'}, n + ' ↗'))))));
+}
+
+/* ---------- backup ---------- */
+function exportObj(kind) {
+  const data = cleanData(S);
+  if (kind === 'share') { data.pins.forEach(p => p.found = false); data.items.forEach(i => i.found = false); }
+  return {app:APP, format:1, kind, exported:new Date().toISOString(), data};
+}
+function bufToDataUrl(buf, type) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(new Blob([buf], {type})); }); }
+async function deliverFile(text, name) {
+  const file = new File([text], name, {type:'application/json'});
+  try {
+    if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file]}); return true; }
+  } catch (e) { if (e && e.name === 'AbortError') return false; }
+  const a = h('a', {href: URL.createObjectURL(file), download: name}); document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+  return true;
+}
+const stamp = () => new Date().toISOString().slice(0, 10);
+async function doExport(kind, withImg) {
+  const o = exportObj(kind);
+  if (withImg) { try { const m = await idbGet('map'); if (m && m.buf) o.mapImage = {w:m.w, h:m.h, dataUrl: await bufToDataUrl(m.buf, m.type)}; } catch {} }
+  const name = kind === 'share' ? `leonida-logbook-shared-${stamp()}.json` : `leonida-logbook-backup-${stamp()}.json`;
+  const ok = await deliverFile(JSON.stringify(o), name);
+  if (ok && kind === 'full') { S.ui.lastBackup = Date.now(); saveQuiet(); renderBackup(); toast('Backup made. Keep the file somewhere safe, like Files or iCloud Drive.'); }
+  else if (ok) toast('Shared copy made. Your sister uses Restore → Merge to add it.');
+}
+async function copyBackup() {
+  const text = JSON.stringify(exportObj('full'));
+  try { await navigator.clipboard.writeText(text); S.ui.lastBackup = Date.now(); saveQuiet(); renderBackup(); toast('Backup copied. Paste it into Notes or a message to yourself.'); }
+  catch { const ta = h('textarea', {readonly:true, style:'height:140px'}); ta.value = text;
+    openSheet('Copy your backup', [h('p', null, 'Copying was blocked. Press and hold in the box, choose Select All, then Copy.'), ta]); }
+}
+function parseBackup(text) {
+  let o; try { o = JSON.parse(text); } catch { throw new Error("That isn't a backup. It couldn't be read."); }
+  if (!o || o.app !== APP || !o.data) throw new Error("That isn't a Leonida Logbook backup.");
+  return {meta:o, data: cleanData(o.data)};
+}
+function offerRestore(text) {
+  let b; try { b = parseBackup(text.trim()); } catch (e) { toast(e.message); return; }
+  const d = b.data, img_ = b.meta.mapImage && typeof b.meta.mapImage.dataUrl === 'string' && b.meta.mapImage.dataUrl.startsWith('data:image/');
+  const when = b.meta.exported ? fmtDate(b.meta.exported) : 'an unknown date';
+  openSheet('Restore a backup', [
+    h('p', null, `From ${when}: ${d.pins.length} pins and ${d.items.length} checklist items in ${d.lists.length} ${d.lists.length === 1 ? 'category' : 'categories'}${img_ ? ', plus a map photo' : ''}.`),
+    b.meta.kind === 'share' ? h('p', {class:'note'}, 'This is a shared copy with no ticks. Merge adds its pins and items here as not discovered.') : null,
+    h('div', {class:'stack'},
+      h('button', {class:'btn pri wide', onclick: () => { closeSheet(); doMerge(b, img_); }}, 'Merge into this phone'),
+      h('p', {class:'note', style:'margin:0 0 6px'}, 'Keeps everything here and adds anything new. A tick on either side stays ticked.'),
+      h('button', {class:'btn danger wide', onclick: async () => { if (await confirmSheet('Replace everything?', 'All pins, checklist items and ticks on this phone get swapped for the backup. Make a backup of this phone first if you might want it back.', 'Replace', true)) doReplace(b, img_); }}, 'Replace everything on this phone'),
+      h('button', {class:'btn ghost wide', onclick: closeSheet}, 'Cancel')),
+  ]);
+}
+async function restoreImgFrom(meta) {
+  try {
+    // decode by hand: the page's security policy blocks fetch(), even for data: URLs
+    const [head, b64] = meta.mapImage.dataUrl.split(',');
+    const type = (head.match(/^data:(image\/[a-z+.-]+);base64$/) || [])[1];
+    if (!type || !b64) return;
+    const bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const w = Math.max(1, Math.min(10000, Number(meta.mapImage.w) || 1000)), hh = Math.max(1, Math.min(10000, Number(meta.mapImage.h) || 1000));
+    await idbSet('map', {type, buf: bytes.buffer, w, h: hh});
+  } catch {}
+}
+async function doReplace(b, withImg) {
+  const ui = S.ui; S = normalize(b.data); S.ui = Object.assign(ui, {area:'', cat:'', q:'', sel:null}); $('#fSearch').value = '';
+  if (withImg) await restoreImgFrom(b.meta);
+  commit(); await restoreMapImage(); toast('Backup restored');
+}
+async function doMerge(b, withImg) {
+  const d = b.data;
+  d.areas.forEach(a => addName('areas', a)); d.types.forEach(t => addName('types', t));
+  const pm = new Map(S.pins.map(p => [p.id, p])); let np = 0, ni = 0;
+  for (const p of d.pins) { const ex = pm.get(p.id); if (ex) ex.found = ex.found || p.found; else { S.pins.push(p); np++; } }
+  const remap = {};
+  for (const l of d.lists) {
+    const ex = S.lists.find(x => x.id === l.id) || S.lists.find(x => sameName(x.name, l.name));
+    if (ex) remap[l.id] = ex.id; else { S.lists.push(l); remap[l.id] = l.id; }
+  }
+  const im = new Map(S.items.map(i => [i.id, i]));
+  for (const i of d.items) {
+    const list = remap[i.list];
+    const ex = im.get(i.id) || S.items.find(x => x.list === list && sameName(x.text, i.text));
+    if (ex) ex.found = ex.found || i.found; else { S.items.push(Object.assign(i, {list})); ni++; }
+  }
+  let imgNote = '';
+  if (withImg) { let have = false; try { have = !!(await idbGet('map')); } catch {} if (!have) { await restoreImgFrom(b.meta); await restoreMapImage(); imgNote = ' and the map photo'; } }
+  commit(); toast(`Merged: ${np} new ${np === 1 ? 'pin' : 'pins'}, ${ni} new ${ni === 1 ? 'item' : 'items'}${imgNote}`);
+}
+function isStandalone() { return window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+let persisted = null;
+function backupDue() { const has = S.pins.length + S.items.length > 0; const dd = daysAgo(S.ui.lastBackup); return has && (dd === null || dd >= 7); }
+function renderBackup() {
+  $('#bkBadge').hidden = !backupDue();
+  const root = $('#backup');
+  const dd = daysAgo(S.ui.lastBackup);
+  const last = dd === null ? 'No backup made on this phone yet.' : dd === 0 ? 'Last backup: today.' : `Last backup: ${dd} ${dd === 1 ? 'day' : 'days'} ago.`;
+  const withImg = h('input', {type:'checkbox', id:'withImg', style:'width:22px;height:22px;flex:none'});
+  const file = h('input', {type:'file', accept:'.json,application/json,text/plain', hidden:true});
+  file.addEventListener('change', async () => { const f = file.files[0]; if (f) offerRestore(await f.text()); file.value = ''; });
+  const paste = h('textarea', {placeholder:'…or paste backup text here', style:'min-height:60px'});
+  const areaRows = S.areas.map(a => h('li', null, a, h('button', {class:'link', style:'margin-left:auto;color:var(--danger)', 'aria-label':'Remove ' + a, onclick: async () => {
+    const used = S.pins.filter(p => p.area === a).length + S.items.filter(i => i.area === a).length;
+    if (await confirmSheet('Remove this area?', used ? `${used} pins or items use “${a}”. They'll be set to no area.` : `“${a}” will be removed from the list.`, 'Remove', true)) {
+      S.areas = S.areas.filter(x => x !== a); S.pins.forEach(p => { if (p.area === a) p.area = ''; }); S.items.forEach(i => { if (i.area === a) i.area = ''; }); commit();
+    }
+  }}, 'Remove')));
+  const typeRows = S.types.map(t => h('li', null, h('span', {class:'dot', style:`background:${typeColor(t)}`}), t, h('button', {class:'link', style:'margin-left:auto;color:var(--danger)', 'aria-label':'Remove ' + t, onclick: async () => {
+    const used = S.pins.filter(p => p.type === t).length;
+    if (await confirmSheet('Remove this type?', used ? `${used} pins use “${t}”. They'll be set to no type.` : `“${t}” will be removed from the list.`, 'Remove', true)) {
+      S.types = S.types.filter(x => x !== t); S.pins.forEach(p => { if (p.type === t) p.type = ''; }); if (S.ui.cat === t) S.ui.cat = ''; commit();
+    }
+  }}, 'Remove')));
+  const listStyle = 'list-style:none;padding:0;margin:6px 0 10px;display:grid;gap:2px';
+  [...areaRows, ...typeRows].forEach(li => li.setAttribute('style', 'display:flex;align-items:center;min-height:40px;border-top:1px solid var(--line)'));
+
+  root.replaceChildren(
+    h('h2', null, 'Backup'),
+    h('p', {class:'sub'}, 'Everything saves on this phone by itself as you go. A backup file is your safety copy if the phone is lost, reset or cleared.'),
+    backupDue() ? h('div', {class:'card', style:'border-color:#ff7a6b88'}, h('b', null, 'Time for a backup. '), last) : null,
+
+    h('div', {class:'card'},
+      h('h3', null, 'Save a backup'),
+      h('p', {class:'note'}, last + ' On iPhone, pick “Save to Files” in the share sheet.'),
+      h('label', {class:'row', style:'margin:8px 0 10px;font-size:15px', for:'withImg'}, withImg, 'Include my map photo (makes the file bigger)'),
+      h('div', {class:'stack'},
+        h('button', {class:'btn pri wide', onclick: () => doExport('full', withImg.checked)}, 'Save backup file'),
+        h('button', {class:'btn wide', onclick: copyBackup}, 'Copy backup as text'))),
+
+    h('div', {class:'card'},
+      h('h3', null, 'Restore'),
+      h('p', {class:'note'}, "Load a backup file from this phone or your sister's. You'll choose whether to merge it or replace what's here."),
+      file,
+      h('div', {class:'stack'},
+        h('button', {class:'btn wide', onclick: () => file.click()}, 'Choose backup file'),
+        paste,
+        h('button', {class:'btn wide', onclick: () => { if (paste.value.trim()) offerRestore(paste.value); else toast('Paste a backup first'); }}, 'Restore pasted text'))),
+
+    h('div', {class:'card'},
+      h('h3', null, 'Share with your sister'),
+      h('p', {class:'note'}, 'Sends your pins and checklist with every tick cleared, so she can merge them in and track her own progress.'),
+      h('button', {class:'btn wide', onclick: () => doExport('share', false)}, 'Share pins & checklist (no ticks)')),
+
+    h('div', {class:'card'},
+      h('h3', null, 'Keep it safe on this phone'),
+      h('p', {class:'note'}, isStandalone()
+        ? 'Running from the Home Screen. ✓ Safari keeps Home Screen apps’ data unless the app is deleted.'
+        : 'Add this to your Home Screen: tap Share, then “Add to Home Screen”. If a website isn’t opened for 7 days, Safari can clear what it saved. Home Screen apps don’t have that limit.'),
+      persisted === true ? h('p', {class:'note'}, 'The browser has agreed to keep this storage. ✓') : null),
+
+    h('div', {class:'card'},
+      h('h3', null, 'Areas & counties'),
+      h('p', {class:'note'}, "The six regions Rockstar announced come pre-filled. Add the county names you see in the game, then use the “I'm in” filter at the top to see only what's around you."),
+      h('ul', {style:listStyle}, areaRows),
+      h('button', {class:'btn sm', onclick: () => askName('Add an area or county', 'e.g. a county name from the game', n => { addName('areas', n); commit(); })}, '＋ Add area or county')),
+
+    h('div', {class:'card'},
+      h('h3', null, 'Pin types'),
+      h('p', {class:'note'}, 'These are the categories counted on the Map and Places tabs.'),
+      h('ul', {style:listStyle}, typeRows),
+      h('button', {class:'btn sm', onclick: () => askName('Add a pin type', 'e.g. Hidden stash', n => { addName('types', n); commit(); })}, '＋ Add type')),
+
+    h('div', {class:'card'},
+      h('h3', null, 'Privacy'),
+      h('p', {class:'note'}, 'No sign-in, accounts, ads, pop-ups, trackers or Google services. The page is locked so it cannot send data anywhere. The only things that leave the app are the IGN and GTABase links, and only when you tap them. Those sites do show ads.')),
+
+    h('div', {class:'card'},
+      h('h3', null, 'Start over'),
+      h('button', {class:'btn danger wide', style:'margin-top:8px', onclick: async () => {
+        if (await confirmSheet('Erase everything on this phone?', 'All pins, checklist items, ticks and the map photo are deleted from this phone. This cannot be undone without a backup file.', 'Erase everything', true)) {
+          localStorage.removeItem(KEY); try { await idbDel('map'); } catch {}
+          S = normalize({}); S.ui.tab = 'backup'; $('#fSearch').value = ''; saveQuiet(); await restoreMapImage(); renderAll(); showTab('backup'); toast('Erased');
+        }
+      }}, 'Erase everything on this phone')),
+  );
+}
+
+/* ---------- boot ---------- */
+function renderAll() { renderFilters(); renderMapChips(); renderPins(); renderPlaces(); renderList(); renderBackup(); }
+let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (S.ui.tab === 'map' && (!userMoved || !fitted)) fit(); }, 120); });
+$('#fSearch').value = S.ui.q;
+renderTips();
+drawGrid(); layer.style.width = B.w + 'px'; layer.style.height = B.h + 'px';
+renderAll();
+showTab(S.ui.tab);
+restoreMapImage();
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persisted().then(p => p || navigator.storage.persist()).then(p => { persisted = !!p; renderBackup(); }).catch(() => {});
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#sheetWrap').classList.contains('on')) closeSheet(); else setMode(null); } });
+</script>
+</body>
+</html>
