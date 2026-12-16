@@ -158,6 +158,15 @@ li.found .itxt{color:var(--mute);text-decoration:line-through}
 .conf.Guessing{background:#ffb45422;color:#ffb454}
 .srcs{font-size:13px;color:var(--mute);columns:2;column-gap:14px;padding-left:18px;margin:6px 0 0}
 .srcs li{margin:3px 0;break-inside:avoid}
+.utip{display:flex;gap:12px;align-items:flex-start}
+.utip .chk{margin-top:2px}
+.utip .body{flex:1;min-width:0;text-align:left;word-break:break-word}
+.utip .body b{display:block;margin-bottom:2px}
+.utip .body .t{white-space:pre-wrap}
+.utip .cr{font-size:13px;color:var(--mute);margin-top:4px}
+.utip.tested .body b::after{content:" · tried it ✓";color:var(--acc);font-size:12px;font-weight:800}
+.seg{display:flex;gap:6px;margin:8px 0 2px}
+.sect{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:20px 0 4px}
 
 /* sheet */
 #sheetWrap{position:fixed;inset:0;z-index:50;display:none}
@@ -306,6 +315,7 @@ let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
 const str = (v, max = 200) => typeof v === 'string' ? v.trim().slice(0, max) : '';
 const num01 = v => { v = Number(v); return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.5; };
+function safeLink(v) { const s = str(v, 500); if (!s) return ''; try { const u = new URL(s); return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : ''; } catch { return ''; } }
 const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 function daysAgo(t) { if (!t) return null; return Math.floor((Date.now() - t) / 864e5); }
 function fmtDate(t) { try { return new Date(t).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}); } catch { return ''; } }
@@ -326,7 +336,10 @@ function cleanData(d) {
     id: str(i.id, 40) || uid(), list: i.list, text: str(i.text, 200) || 'Item', area: str(i.area, 60), found: !!i.found, t: Number(i.t) || Date.now()}));
   for (const o of [...pins, ...items]) if (o.area && !areas.some(a => sameName(a, o.area))) areas.push(o.area);
   for (const p of pins) if (p.type && !types.some(t => sameName(t, p.type))) types.push(p.type);
-  return {areas, types, pins, lists, items};
+  const tips = arr(d.tips).filter(t => t && typeof t === 'object').map(t => ({
+    id: str(t.id, 40) || uid(), title: str(t.title, 100), text: str(t.text, 2000), credit: str(t.credit, 100),
+    link: safeLink(t.link), tested: !!t.tested, t: Number(t.t) || Date.now()})).filter(t => t.text || t.title);
+  return {areas, types, pins, lists, items, tips};
 }
 function normalize(o) {
   const d = cleanData(o);
@@ -816,9 +829,31 @@ function openListSheet(id) {
 
 /* ---------- tips ---------- */
 function renderTips() {
+  const mine = S.tips, tested = mine.filter(t => t.tested).length;
+  const q = (S.ui.tq || '').trim().toLowerCase();
+  const shown = mine.filter(t => !q || [t.title, t.text, t.credit].some(x => x && x.toLowerCase().includes(q)))
+    .filter(t => !(S.ui.tOnly && !t.tested));
+  const search = h('input', {type:'search', placeholder:'Search your tips…', value: S.ui.tq || '', autocomplete:'off', enterkeyhint:'search', 'data-tq':''});
+  search.addEventListener('input', () => { S.ui.tq = search.value; saveQuiet(); renderTips(); const n = document.querySelector('[data-tq]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
   $('#tips').replaceChildren(
-    h('h2', null, 'Tips'),
-    h('p', {class:'sub'}, `Short, spoiler-light and in our own words. Last checked ${TIPS_CHECKED}.`),
+    h('div', {class:'headrow'}, h('div', null, h('h2', null, 'Tips'),
+      h('div', {class:'sub'}, mine.length ? `Your tips: tried ${tested} of ${mine.length}` : 'Add your own, then the checked ones are below.')),
+      h('div', {class:'row'}, h('button', {class:'btn sm', onclick: openBulkTips}, 'Paste many'), h('button', {class:'btn sm pri', onclick: () => openTipSheet(null)}, '＋ Tip'))),
+    h('div', {class:'sect'}, 'Our tips'),
+    mine.length ? h('div', null,
+      mine.length > 4 ? h('div', {class:'row', style:'margin:6px 0'}, search,
+        h('button', {class:'toggle', 'aria-pressed': String(!!S.ui.tOnly), onclick: () => { S.ui.tOnly = !S.ui.tOnly; saveQuiet(); renderTips(); }}, 'Tried only')) : null,
+      shown.length ? shown.map(t => h('div', {class:'card utip' + (t.tested ? ' tested' : '')},
+        checkBtn(t.tested, t.title || t.text, () => { t.tested = !t.tested; commit(); }),
+        h('button', {class:'body', onclick: () => openTipSheet(t.id)},
+          t.title ? h('b', null, t.title) : null, h('div', {class:'t'}, t.text),
+          t.credit ? h('div', {class:'cr'}, 'From ' + t.credit) : null),
+        t.link ? h('a', {href:t.link, target:'_blank', rel:'noopener noreferrer', class:'link', style:'white-space:nowrap;font-size:14px', 'aria-label':'Open original post'}, 'Post ↗') : null))
+      : h('p', {class:'note'}, 'No tips match.'))
+    : h('div', {class:'card empty'}, h('b', null, 'No tips of your own yet.'), h('br'),
+        'Tap ＋ Tip to add one, or Paste many to drop in a batch. They stay on this phone and go into your backups. Tick “tried it” once one works in your game.'),
+    h('div', {class:'sect'}, 'Checked tips'),
+    h('p', {class:'sub', style:'margin:0'}, `Short, spoiler-light and in our own words. Last checked ${TIPS_CHECKED}.`),
     ...TIPS.map(t => h('div', {class:'card tip'}, h('h3', null, h('span', null, t.t), h('span', {class:'conf ' + t.c}, t.c)), h('p', null, t.b))),
     h('div', {class:'card'},
       h('h3', null, 'How these were checked'),
@@ -826,11 +861,69 @@ function renderTips() {
       h('p', {class:'note', style:'margin-bottom:2px'}, 'Guides compared:'),
       h('ul', {class:'srcs'}, TIP_SOURCES.map(([n, u]) => h('li', null, h('a', {href:u, target:'_blank', rel:'noopener noreferrer'}, n + ' ↗'))))));
 }
+function openTipSheet(id) {
+  let t = id && S.tips.find(x => x.id === id);
+  const isNew = !t;
+  const title = h('input', {type:'text', maxlength:'100', placeholder:'Short title (optional)', value: t ? t.title : '', autocomplete:'off'});
+  const text = h('textarea', {maxlength:'2000', placeholder:'The tip. Paste it in, or better, sum it up in a line or two.', style:'min-height:110px'});
+  text.value = t ? t.text : '';
+  const credit = h('input', {type:'text', maxlength:'100', placeholder:'e.g. @creator on Instagram', value: t ? t.credit : '', autocomplete:'off', autocapitalize:'off'});
+  const link = h('input', {type:'url', maxlength:'500', placeholder:'https://… (optional)', value: t ? t.link : '', autocomplete:'off', autocapitalize:'off', inputmode:'url'});
+  let tested = t ? t.tested : false;
+  const sync = () => {
+    const v = {title: title.value.trim().slice(0, 100), text: text.value.trim().slice(0, 2000), credit: credit.value.trim().slice(0, 100), link: safeLink(link.value), tested};
+    if (!t) { if (!v.text && !v.title) return; t = Object.assign({id:uid(), t:Date.now()}, v); S.tips.unshift(t); }
+    else Object.assign(t, v);
+    save(); renderTips(); renderBackup();
+  };
+  [title, text, credit].forEach(el => el.addEventListener('input', sync));
+  link.addEventListener('change', () => { if (link.value.trim() && !safeLink(link.value)) toast('That link needs to start with https://'); sync(); });
+  openSheet(isNew ? 'New tip' : 'Tip', [
+    foundToggle(tested, v => { tested = v; sync(); }),
+    field('Tip', text), field('Title', title), field('Where it came from', credit), field('Link to the post', link),
+    h('p', {class:'note'}, 'Saved on this phone as you type. Tip: in Instagram, Share → Copy link gets the post link.'),
+    h('div', {class:'row'}, h('span', {style:'flex:1'}),
+      h('button', {class:'btn danger sm', onclick: async () => {
+        if (!t) { closeSheet(); return; }
+        if (await confirmSheet('Delete this tip?', 'It will be removed from this phone.', 'Delete', true)) { S.tips = S.tips.filter(x => x !== t); commit(); toast('Tip deleted'); }
+        else openTipSheet(t.id);
+      }}, 'Delete')),
+    h('button', {class:'btn pri wide', style:'margin-top:12px', onclick: closeSheet}, 'Done'),
+  ]);
+  // the toggle label reads "Discovered"; relabel for tips
+  const ft = $('#sheet .found-toggle'); const relabel = () => { const node = [...ft.childNodes].find(n => n.nodeType === 3); if (node) node.textContent = ft.getAttribute('aria-pressed') === 'true' ? 'Tried it, it works' : 'Not tried yet'; };
+  relabel(); ft.addEventListener('click', relabel);
+  if (isNew) text.focus();
+}
+function openBulkTips() {
+  const ta = h('textarea', {placeholder:'Paste tips here.\n\nLeave a blank line between tips. The first line of each becomes its title if it is short.', style:'min-height:200px'});
+  const credit = h('input', {type:'text', maxlength:'100', placeholder:'e.g. @creator on Instagram (optional)', autocomplete:'off', autocapitalize:'off'});
+  const count = h('p', {class:'note'}, '0 tips found');
+  const split = () => ta.value.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+  ta.addEventListener('input', () => { const n = split().length; count.textContent = `${n} ${n === 1 ? 'tip' : 'tips'} found`; });
+  openSheet('Paste many tips', [
+    field('Tips', ta), count, field('All from (optional)', credit),
+    h('div', {class:'row end', style:'margin-top:10px'},
+      h('button', {class:'btn ghost', onclick: closeSheet}, 'Cancel'),
+      h('button', {class:'btn pri', onclick: () => {
+        const parts = split(); if (!parts.length) { toast('Paste some tips first'); return; }
+        const cr = credit.value.trim().slice(0, 100); let added = 0;
+        for (const part of parts) {
+          const lines = part.split('\n'); let title = '', text = part;
+          if (lines.length > 1 && lines[0].trim().length <= 60) { title = lines[0].trim(); text = lines.slice(1).join('\n').trim(); }
+          if (S.tips.some(x => sameName(x.text, text.slice(0, 2000)) && sameName(x.title, title))) continue;
+          S.tips.push({id:uid(), title: title.slice(0, 100), text: text.slice(0, 2000), credit: cr, link:'', tested:false, t:Date.now()}); added++;
+        }
+        closeSheet(); commit(); toast(`Added ${added} ${added === 1 ? 'tip' : 'tips'}`);
+      }}, 'Add tips')),
+  ]);
+  ta.focus();
+}
 
 /* ---------- backup ---------- */
 function exportObj(kind) {
   const data = cleanData(S);
-  if (kind === 'share') { data.pins.forEach(p => p.found = false); data.items.forEach(i => i.found = false); }
+  if (kind === 'share') { data.pins.forEach(p => p.found = false); data.items.forEach(i => i.found = false); data.tips.forEach(t => t.tested = false); }
   return {app:APP, format:1, kind, exported:new Date().toISOString(), data};
 }
 function bufToDataUrl(buf, type) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(new Blob([buf], {type})); }); }
@@ -868,7 +961,7 @@ function offerRestore(text) {
   const d = b.data, img_ = b.meta.mapImage && typeof b.meta.mapImage.dataUrl === 'string' && b.meta.mapImage.dataUrl.startsWith('data:image/');
   const when = b.meta.exported ? fmtDate(b.meta.exported) : 'an unknown date';
   openSheet('Restore a backup', [
-    h('p', null, `From ${when}: ${d.pins.length} pins and ${d.items.length} checklist items in ${d.lists.length} ${d.lists.length === 1 ? 'category' : 'categories'}${img_ ? ', plus a map photo' : ''}.`),
+    h('p', null, `From ${when}: ${d.pins.length} pins and ${d.items.length} checklist items in ${d.lists.length} ${d.lists.length === 1 ? 'category' : 'categories'}, ${d.tips.length} of your own tips${img_ ? ', plus a map photo' : ''}.`),
     b.meta.kind === 'share' ? h('p', {class:'note'}, 'This is a shared copy with no ticks. Merge adds its pins and items here as not discovered.') : null,
     h('div', {class:'stack'},
       h('button', {class:'btn pri wide', onclick: () => { closeSheet(); doMerge(b, img_); }}, 'Merge into this phone'),
@@ -910,13 +1003,19 @@ async function doMerge(b, withImg) {
     const ex = im.get(i.id) || S.items.find(x => x.list === list && sameName(x.text, i.text));
     if (ex) ex.found = ex.found || i.found; else { S.items.push(Object.assign(i, {list})); ni++; }
   }
+  let nt = 0;
+  const tm = new Map(S.tips.map(t => [t.id, t]));
+  for (const t of d.tips) {
+    const ex = tm.get(t.id) || S.tips.find(x => sameName(x.text, t.text) && sameName(x.title, t.title));
+    if (ex) ex.tested = ex.tested || t.tested; else { S.tips.push(t); nt++; }
+  }
   let imgNote = '';
   if (withImg) { let have = false; try { have = !!(await idbGet('map')); } catch {} if (!have) { await restoreImgFrom(b.meta); await restoreMapImage(); imgNote = ' and the map photo'; } }
-  commit(); toast(`Merged: ${np} new ${np === 1 ? 'pin' : 'pins'}, ${ni} new ${ni === 1 ? 'item' : 'items'}${imgNote}`);
+  commit(); toast(`Merged: ${np} new ${np === 1 ? 'pin' : 'pins'}, ${ni} new ${ni === 1 ? 'item' : 'items'}, ${nt} new ${nt === 1 ? 'tip' : 'tips'}${imgNote}`);
 }
 function isStandalone() { return window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
 let persisted = null;
-function backupDue() { const has = S.pins.length + S.items.length > 0; const dd = daysAgo(S.ui.lastBackup); return has && (dd === null || dd >= 7); }
+function backupDue() { const has = S.pins.length + S.items.length + S.tips.length > 0; const dd = daysAgo(S.ui.lastBackup); return has && (dd === null || dd >= 7); }
 function renderBackup() {
   $('#bkBadge').hidden = !backupDue();
   const root = $('#backup');
@@ -965,8 +1064,8 @@ function renderBackup() {
 
     h('div', {class:'card'},
       h('h3', null, 'Share with your sister'),
-      h('p', {class:'note'}, 'Sends your pins and checklist with every tick cleared, so she can merge them in and track her own progress.'),
-      h('button', {class:'btn wide', onclick: () => doExport('share', false)}, 'Share pins & checklist (no ticks)')),
+      h('p', {class:'note'}, 'Sends your pins, checklist and your own tips with every tick cleared, so she can merge them in and track her own progress.'),
+      h('button', {class:'btn wide', onclick: () => doExport('share', false)}, 'Share pins, checklist & tips (no ticks)')),
 
     h('div', {class:'card'},
       h('h3', null, 'Keep it safe on this phone'),
@@ -1003,7 +1102,7 @@ function renderBackup() {
 }
 
 /* ---------- boot ---------- */
-function renderAll() { renderFilters(); renderMapChips(); renderPins(); renderPlaces(); renderList(); renderBackup(); }
+function renderAll() { renderFilters(); renderMapChips(); renderPins(); renderPlaces(); renderList(); renderTips(); renderBackup(); }
 let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (S.ui.tab === 'map' && (!userMoved || !fitted)) fit(); }, 120); });
 $('#fSearch').value = S.ui.q;
 renderTips();
