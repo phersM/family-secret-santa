@@ -200,7 +200,7 @@ h2:focus{outline:0}
 <div id="grain"></div>
 <svg id="wire" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"></svg>
 <div id="top"><h1 id="ttl">Hayllie, hands off until 7</h1><p id="sub"></p></div>
-<button id="mute" aria-label="Mute sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/><path class="x" d="M17 9l5 6m0-6l-5 6"/></svg></button>
+<button id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/><path class="x" d="M17 9l5 6m0-6l-5 6"/></svg></button>
 <div id="bot"><button class="go" id="main">Give it a shake</button><p id="foot"></p></div>
 <div id="toast" role="status"></div>
 <section id="sheet" role="dialog" aria-labelledby="h" hidden><div class="cane"></div><header><p id="n"></p><h2 id="h" tabindex="-1"></h2><button id="x" aria-label="Back to the tree">×</button></header><div id="body"></div><div id="pal"><svg viewBox="0 0 92 104" aria-hidden="true"><path d="M22 104q2-26 24-26t24 26z" fill="#c9283c"/><path d="M28 82l9 9 9-7 9 7 9-9-18-6z" fill="#ffc53d"/><path d="M20 52Q2 44 0 54q8 14 22 10zM72 52q18-8 20 2-8 14-22 10z" fill="#f2b48e"/><circle cx="46" cy="55" r="27" fill="#ffcfae"/><path d="M17 44Q20 8 62 2q12 0 14 12-10-4-14 0 12 12 13 30-29-11-58 0z" fill="#1a8a57"/><path d="M15 42q31-13 62 0v9q-31-12-62 0z" fill="#fff"/><circle cx="77" cy="17" r="7" fill="#ffc53d"/><circle cx="31" cy="66" r="5" fill="#ff9d8a"/><circle cx="61" cy="66" r="5" fill="#ff9d8a"/><g fill="#10264a"><circle cx="37" cy="57" r="3.500"/><circle cx="55" cy="57" r="3.500"/></g><path class="joy" d="M36 66q10 14 20 0z" fill="#a01729"/><circle class="sad" cx="46" cy="71" r="5" fill="#a01729"/></svg><p id="say" aria-live="polite"></p></div><div id="help"><button id="hint">Hint</button><button id="elf" hidden>Bribe an elf to do it</button></div></section>
@@ -216,7 +216,7 @@ const ALL = 10;                                   // hidden extras: star and par
 // -----------------------------------------------------
 const $ = i => document.getElementById(i), KEY = 'hayllie-xmas-2026';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-let st = {done: 0, found: [], opened: false}, peek = false, muted = true;   // starts silent, she may be at work
+let st = {done: 0, found: [], opened: false}, peek = false, muted = false;
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.done >= 0 && s.done <= 10 && Array.isArray(s.found)) st = s } catch {}
 const save = () => { if (!peek) try { localStorage.setItem(KEY, JSON.stringify(st)) } catch {} };
 const ready = () => peek || Date.now() >= UNLOCK;
@@ -281,7 +281,7 @@ let wasReady = false;
 function tick() {
   if (st.opened && ready()) return;
   let s = Math.max(0, Math.ceil((UNLOCK - Date.now()) / 1000));
-  if (ready()) { $('ttl').textContent = 'Merry Christmas, Hayllie'; $('sub').textContent = 'You made it through the night. Rip it open.'; $('main').textContent = 'Unwrap it'; $('foot').textContent = 'Sound is off. Tap the speaker if the coast is clear.'; if (!wasReady) { wasReady = true; buzz([80, 60, 80]) } return }
+  if (ready()) { $('ttl').textContent = 'Merry Christmas, Hayllie'; $('sub').textContent = 'You made it through the night. Rip it open.'; $('main').textContent = 'Unwrap it'; $('foot').textContent = 'Best with the sound on.'; if (!wasReady) { wasReady = true; buzz([80, 60, 80]) } return }
   const d = s / 86400 | 0, h = s / 3600 % 24 | 0, m = s / 60 % 60 | 0; s %= 60;
   $('ttl').textContent = 'Hayllie, hands off until 7';
   $('sub').textContent = `Opens in ${d ? d + 'd ' : ''}${h}h ${m}m ${s}s.`;
