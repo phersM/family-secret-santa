@@ -200,7 +200,7 @@ h2:focus{outline:0}
 <div id="grain"></div>
 <svg id="wire" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"></svg>
 <div id="top"><h1 id="ttl">Hayllie, hands off until 7</h1><p id="sub"></p></div>
-<button id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/><path class="x" d="M17 9l5 6m0-6l-5 6"/></svg></button>
+<button id="mute" aria-label="Mute sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/><path class="x" d="M17 9l5 6m0-6l-5 6"/></svg></button>
 <div id="bot"><button class="go" id="main">Give it a shake</button><p id="foot"></p></div>
 <div id="toast" role="status"></div>
 <section id="sheet" role="dialog" aria-labelledby="h" hidden><div class="cane"></div><header><p id="n"></p><h2 id="h" tabindex="-1"></h2><button id="x" aria-label="Back to the tree">×</button></header><div id="body"></div><div id="pal"><svg viewBox="0 0 92 104" aria-hidden="true"><path d="M22 104q2-26 24-26t24 26z" fill="#c9283c"/><path d="M28 82l9 9 9-7 9 7 9-9-18-6z" fill="#ffc53d"/><path d="M20 52Q2 44 0 54q8 14 22 10zM72 52q18-8 20 2-8 14-22 10z" fill="#f2b48e"/><circle cx="46" cy="55" r="27" fill="#ffcfae"/><path d="M17 44Q20 8 62 2q12 0 14 12-10-4-14 0 12 12 13 30-29-11-58 0z" fill="#1a8a57"/><path d="M15 42q31-13 62 0v9q-31-12-62 0z" fill="#fff"/><circle cx="77" cy="17" r="7" fill="#ffc53d"/><circle cx="31" cy="66" r="5" fill="#ff9d8a"/><circle cx="61" cy="66" r="5" fill="#ff9d8a"/><g fill="#10264a"><circle cx="37" cy="57" r="3.500"/><circle cx="55" cy="57" r="3.500"/></g><path class="joy" d="M36 66q10 14 20 0z" fill="#a01729"/><circle class="sad" cx="46" cy="71" r="5" fill="#a01729"/></svg><p id="say" aria-live="polite"></p></div><div id="help"><button id="hint">Hint</button><button id="elf" hidden>Bribe an elf to do it</button></div></section>
@@ -216,7 +216,7 @@ const ALL = 10;                                   // hidden extras: star and par
 // -----------------------------------------------------
 const $ = i => document.getElementById(i), KEY = 'hayllie-xmas-2026';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-let st = {done: 0, found: [], opened: false}, peek = false, muted = false;
+let st = {done: 0, found: [], opened: false}, peek = false, muted = true;   // starts silent, she may be at work
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.done >= 0 && s.done <= 10 && Array.isArray(s.found)) st = s } catch {}
 const save = () => { if (!peek) try { localStorage.setItem(KEY, JSON.stringify(st)) } catch {} };
 const ready = () => peek || Date.now() >= UNLOCK;
@@ -275,17 +275,17 @@ function paint() {
   $('ttl').textContent = d > 9 ? 'All $100, all yours' : d ? `$${d * 10} down, $${100 - d * 10} to go` : "Hayllie's money tree";
   $('sub').textContent = d > 9 ? 'The tree has nothing left to give.' : d ? 'Baubles are paying out nicely.' : 'Ten puzzles, $10 in each one.';
   $('main').textContent = d > 9 ? 'See your $100' : d ? `Puzzle ${d + 1}` : 'Start with puzzle 1';
-  $('foot').textContent = (peek ? 'Early look, not saved. ' : '') + (st.found.length >= ALL ? 'All 10 hidden extras found. Enjoy the gold snow.' : `Hidden extras: ${st.found.length} of ${ALL}`);
+  $('foot').textContent = (peek ? 'Test mode, tap any number. ' : '') + (st.found.length >= ALL ? 'All 10 hidden extras found. Enjoy the gold snow.' : `Hidden extras: ${st.found.length} of ${ALL}`);
 }
 let wasReady = false;
 function tick() {
   if (st.opened && ready()) return;
   let s = Math.max(0, Math.ceil((UNLOCK - Date.now()) / 1000));
-  if (ready()) { $('ttl').textContent = 'Merry Christmas, Hayllie'; $('sub').textContent = "It's time. Rip it open."; $('main').textContent = 'Unwrap it'; $('foot').textContent = 'Best with the sound on.'; if (!wasReady) { wasReady = true; buzz([80, 60, 80]) } return }
+  if (ready()) { $('ttl').textContent = 'Merry Christmas, Hayllie'; $('sub').textContent = 'You made it through the night. Rip it open.'; $('main').textContent = 'Unwrap it'; $('foot').textContent = 'Sound is off. Tap the speaker if the coast is clear.'; if (!wasReady) { wasReady = true; buzz([80, 60, 80]) } return }
   const d = s / 86400 | 0, h = s / 3600 % 24 | 0, m = s / 60 % 60 | 0; s %= 60;
   $('ttl').textContent = 'Hayllie, hands off until 7';
   $('sub').textContent = `Opens in ${d ? d + 'd ' : ''}${h}h ${m}m ${s}s.`;
-  $('foot').textContent = st.found.length >= ALL - 2 ? 'Found everything you can before 7. Go to bed.' : `${st.found.length} of ${ALL} hidden extras found. Keep poking.`;
+  $('foot').textContent = st.found.length >= ALL - 2 ? 'That’s all of them until 7. Hang in there.' : `${st.found.length} of ${ALL} hidden extras found. Keep poking.`;
 }
 setInterval(tick, 1000);
 document.addEventListener('visibilitychange', tick);
@@ -293,7 +293,7 @@ document.addEventListener('visibilitychange', tick);
 let tt; const toast = (a, b = '') => { const t = $('toast'); t.textContent = a; if (b) { const s = document.createElement('small'); s.textContent = b; t.append(s) } t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3600) };
 
 // Lock screen
-const NAGS = ['Something rattled. Could be money.', "Still wrapped. Still not 7.", 'Shaking it harder does not speed up the clock.', 'Santa can see you doing that.', "Right, that's going in the naughty column.", 'Go to bed, Hayllie.']; let nag = 0;
+const NAGS = ['Something rattled. Could be money.', "Still wrapped. Still not 7.", 'Shaking it harder does not speed up the clock.', 'Santa can see you doing that.', "Right, that's going in the naughty column.", 'You two are both on nights, then.']; let nag = 0;
 function gift() {
   if (st.opened && ready()) return;
   if (ready()) { st.opened = true; save(); paint(); tune(JINGLE); party(120); buzz(120); return }
@@ -302,8 +302,8 @@ function gift() {
 }
 $('gift').onclick = gift;
 $('main').onclick = () => !(st.opened && ready()) ? gift() : st.done > 9 ? finale() : play(st.done);
-$('baubles').onclick = e => { const g = e.target.closest('.b'); if (!g) return; const i = +g.dataset.i; i === st.done ? play(i) : toast(i < st.done ? 'That one already paid up.' : `Bauble ${st.done + 1} first. No queue jumping.`) };
-$('mute').onclick = () => { muted = !muted; $('mute').setAttribute('aria-pressed', muted) };
+$('baubles').onclick = e => { const g = e.target.closest('.b'); if (!g) return; const i = +g.dataset.i; if (peek && i !== st.done) { st.done = i; paint(); return play(i) } i === st.done ? play(i) : toast(i < st.done ? 'That one already paid up.' : `Bauble ${st.done + 1} first. No queue jumping.`) };
+$('mute').onclick = () => { muted = !muted; $('mute').setAttribute('aria-pressed', muted); note(N.G, 0, .2); note(N.c, .12, .3); toast(muted ? 'Sound off.' : 'Sound on.') };
 
 // Hidden extras
 function secret(id, msg) {
@@ -318,18 +318,18 @@ addEventListener('keydown', e => e.key === 'Tab' && $('app').classList.add('keys
 let moon = 0;
 $('moon').onclick = () => {
   if (!ready() && ++moon > 6) { moon = 0; return password() }
-  fly(); for (const t of [0, .25, .5, .75]) note(1568, t, .3); secret('moon', ready() ? 'There he goes. Running late, as usual.' : 'Was that a sleigh? Better be asleep when he lands.');
+  fly(); for (const t of [0, .25, .5, .75]) note(1568, t, .3); secret('moon', ready() ? 'There he goes. Running late, as usual.' : 'Someone else working the night shift.');
 };
 $('wish').onclick = () => { if (once($('wish'), 1500)) [1319, 1175, 1047, 880, 784].forEach((f, i) => note(f, i * .09, .3, 'sine')); secret('wish', "Make a wish. Socks don't count.") };
 $('robin').onclick = () => { if (once($('robin'), 4600)) [2100, 2500, 2200, 2700].forEach((f, i) => note(f, i * .11, .09, 'sine', .08)); secret('robin', 'Tweet. That means “mind my tree”.') };
-$('owl').onclick = () => { if (once($('owl'), 1800)) { note(392, 0, .3, 'sine'); note(330, .4, .6, 'sine') } secret('owl', "Hoo's still up? You are.") };
+$('owl').onclick = () => { if (once($('owl'), 1800)) { note(392, 0, .3, 'sine'); note(330, .4, .6, 'sine') } secret('owl', "On nights too? Hoo knew.") };
 $('fox').onclick = () => { if (once($('fox'), 2600)) { note(500, 0, .1); note(760, .1, .15) } secret('fox', "You didn't see me. There was no pie.") };
 $('rabbit').onclick = () => { if (once($('rabbit'), 2000)) [0, .5, 1, 1.5].forEach(t => { note(420, t, .08); note(640, t + .08, .1) }); secret('rabbit', "Wrong holiday, but nobody's told him.") };
 for (const g of ['far', 'mid', 'near']) $(g).onclick = e => { const t = e.target.closest('.pine'); if (!t || !once(t, 500)) return; note(240, 0, .12, 'triangle', .08); if (!calm) { const q = t.getBoundingClientRect(), a = $('app').getBoundingClientRect(); for (let i = 0; i < 16; i++) bits.push({x: q.left - a.left + Math.random() * q.width, y: q.top - a.top + Math.random() * q.height * .6, vx: (Math.random() - .5) * 60, vy: -20, a: Math.random() * 6, c: '#f4faff', l: 1.1}) } };
 for (const [i, l] of Object.entries({moon: 'Moon', wish: 'Bright star', robin: 'Robin', owl: 'Owl', house: 'House', fox: 'Fox', rabbit: 'Rabbit', snowman: 'Snowman'})) { const e = $(i); e.setAttribute('role', 'button'); e.setAttribute('tabindex', 0); e.setAttribute('aria-label', l); e.addEventListener('keydown', k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); e.dispatchEvent(new MouseEvent('click', {bubbles: true})) } }) }
 $('star').onclick = () => { tune(WISH, .22); secret('star', 'We wish you a merry Christmas. The star knows one verse.') };
 $('snowman').onclick = () => { $('app').classList.toggle('hop'); note(300, 0, .2); note(500, .1, .2); secret('snowman', '“Can you smell carrots?”') };
-$('house').onclick = () => { const on = $('app').classList.toggle('lit'); note(on ? 700 : 350, 0, .1); if (on) [1200, 1400, 1600, 1750].forEach((f, i) => note(f, .4 + i * .18, .3, 'sine', .05)); on ? secret('house', "Someone's up. Kettle's on.") : toast('Lights out. Back to bed.') };
+$('house').onclick = () => { const on = $('app').classList.toggle('lit'); note(on ? 700 : 350, 0, .1); if (on) [1200, 1400, 1600, 1750].forEach((f, i) => note(f, .4 + i * .18, .3, 'sine', .05)); on ? secret('house', "Someone's up. Kettle's on.") : toast('Lights out. All right for some.') };
 $('parcel').onclick = () => { note(200, 0, .2, 'sawtooth', .08); secret('parcel', 'What do you get if you cross a snowman with a vampire? Frostbite.') };
 
 // Sheet
