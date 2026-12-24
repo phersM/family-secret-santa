@@ -46,12 +46,12 @@ h2:focus{outline:0}
 @keyframes pulse{to{opacity:.25}}
 .b text{font:400 15px Lilita,sans-serif;text-anchor:middle}
 #star{fill:#f0b02e}.won #star{fill:#ffe27a}
-#sleigh{transform:translate(-140px,265px)}
+#sleigh{transform:translate(-140px,345px);pointer-events:none}
 #sleigh.fly{animation:fly 5s linear}
-@keyframes fly{to{transform:translate(460px,185px)}}
+@keyframes fly{to{transform:translate(460px,255px)}}
 #hat{transition:transform .3s;transform-box:fill-box;transform-origin:50% 100%}.hop #hat{transform:translateY(-26px) rotate(-8deg)}
 #win{fill:#5a1420}.lit #win{fill:#ffd95e}
-#toast{position:absolute;z-index:8;left:18px;right:18px;top:38%;padding:16px 18px;border-radius:18px;background:var(--ink);color:var(--snow);text-align:center;box-shadow:0 8px 0 #0003;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none}
+#toast{position:absolute;z-index:8;left:12px;right:68px;top:calc(34px + env(safe-area-inset-top,0px));min-height:66px;padding:13px 16px;border-radius:18px;background:var(--ink);color:var(--snow);text-align:center;box-shadow:0 8px 0 #0003;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none}
 #toast.on{opacity:1;transform:none}
 #toast small{display:block;font-size:14px;color:#ffd98a;margin-top:4px}
 #sheet{position:absolute;inset:0;z-index:5;background:var(--snow);display:flex;flex-direction:column;overflow:hidden;animation:up .35s}
@@ -127,7 +127,7 @@ h2:focus{outline:0}
 #pal.bad svg{animation:shake .4s}
 #pal.party svg{animation:hop .5s infinite}
 #pal .sad,#pal.bad .joy{display:none}#pal.bad .sad{display:block}
-.open #snowman{transform-box:fill-box;transform-origin:50% 100%;animation:sway 2.2s ease-in-out infinite alternate}
+#snowman{transform-box:fill-box;transform-origin:50% 100%;animation:sway 2.2s ease-in-out infinite alternate}
 .b.done{transform-box:fill-box;transform-origin:50% 0;animation:swing 1.8s ease-in-out infinite alternate}
 @keyframes swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 #grain{position:absolute;inset:0;pointer-events:none;background:var(--grain)}
@@ -137,6 +137,21 @@ h2:focus{outline:0}
 #sheet header:before{content:"";position:absolute;left:0;right:0;bottom:-7px;height:14px;background:radial-gradient(circle at 14px 16px,#0000 13px,#a9cbe8 14px) 0 0/28px 14px}
 #pal{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90'%3E%3Cg fill='%23cfe4f6'%3E%3Cpath d='M20 90L46 20 72 90zM84 90l20-52 20 52z'/%3E%3C/g%3E%3Cg fill='%23bcd8f0'%3E%3Cpath d='M46 20l26 70H46zM104 38l20 52h-20zM-14 90L4 44l18 46zM124 90l22-62 22 62z'/%3E%3C/g%3E%3C/svg%3E") 0 100%/160px 90px repeat-x}#help{background:#bcd8f0;padding-top:12px}#help[hidden]+*{margin:0}#help button{background:#fff;box-shadow:0 3px 0 #8db5d9}
 .opts button,.letter,#say{box-shadow:3px 4px 0 #a9cbe8}
+.mv{transform-box:fill-box;transform-origin:50% 100%}
+.ket,.steam circle,.tail{opacity:0}.lit .ket{opacity:1}
+.lit .steam circle{animation:puff 2.4s infinite linear}.lit .steam circle:nth-child(2){animation-delay:-.8s}.lit .steam circle:nth-child(3){animation-delay:-1.6s}
+@keyframes puff{0%{opacity:0;transform:none}20%{opacity:.9}100%{opacity:0;transform:translate(-14px,-52px)}}
+#wish .mv{animation:tw 1s infinite alternate}#wish.go1 .mv{animation:shoot 1.5s ease-in}#wish.go1 .tail{opacity:.8}
+@keyframes shoot{70%{opacity:1}80%{transform:translate(330px,130px);opacity:0}81%{transform:none;opacity:0}100%{opacity:1}}
+#robin.go1 .mv{animation:bird 4.6s ease-in-out}#robin.go1 .wing{transform-box:fill-box;transform-origin:0 50%;animation:flap .16s infinite alternate}
+@keyframes flap{from{transform:rotate(-70deg)}to{transform:rotate(35deg)}}
+@keyframes bird{25%{transform:translate(-110px,-60px)}26%{transform:translate(-110px,-60px) scaleX(-1)}70%{transform:translate(350px,-95px) scaleX(-1)}71%{transform:translate(350px,-95px)}}
+#owl.go1 .mv{animation:hoot .9s 2}#owl .eye{animation:look 5s infinite}@keyframes look{0%,40%{transform:translateX(-2px)}50%,90%{transform:translateX(2px)}}
+@keyframes hoot{40%{transform:translateY(-9px) rotate(-14deg)}70%{transform:rotate(12deg)}}
+#scene :focus-visible{outline:0}.keys #scene :focus-visible{outline:3px solid #ffc53d}
+#fox .mv{transform:translateY(8px);transition:.35s cubic-bezier(.3,1.7,.5,1)}#fox.go1 .mv{transform:translateY(-14px)}
+#rabbit.go1 .mv{animation:bun .5s 4}@keyframes bun{50%{transform:translateY(-24px) scaleY(1.08)}}
+.pine{transform-box:fill-box;transform-origin:50% 100%}.pine.go1{animation:rustle .5s}@keyframes rustle{25%{transform:rotate(-4deg)}60%{transform:rotate(4deg)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -150,14 +165,18 @@ h2:focus{outline:0}
 <path fill="#12305c" d="M0 0h400v800H0z"/>
 <path class="sh" d="M0 196q50-34 100-8t100-10 100 4 100-14v640H0z"/><path fill="#1b4379" d="M0 206q50-34 100-8t100-10 100 4 100-14v622H0z"/>
 <path class="sh" d="M0 300q60-30 120-4t130-12 150-2v520H0z"/><path fill="#285d9e" d="M0 310q60-30 120-4t130-12 150-2v508H0z"/>
+<g id="wish" class="tap"><circle cx="88" cy="292" r="24" fill="transparent"/><g class="mv"><path class="tail" d="M88 288l-74-30 70 38z" fill="#ffe9a8"/><path d="M88 280l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#ffe27a"/></g></g>
 <g id="moon" class="tap" transform="translate(0 74)"><circle class="sh" cx="342" cy="221" r="36"/><circle cx="338" cy="215" r="36" fill="#cfe4f6"/><circle cx="338" cy="215" r="28" fill="#f4faff"/><circle cx="348" cy="206" r="5" fill="#cfe4f6"/><circle cx="330" cy="222" r="7" fill="#cfe4f6"/></g>
 <g id="sleigh" fill="#0a1f40"><path d="M0 14h40q6 0 6-12h5q0 26-14 26H8Q-4 28 0 14z" fill="#d62839"/><path d="M-4 33h50q8 0 8-7" fill="none" stroke="#ffc53d" stroke-width="3"/><circle cx="18" cy="4" r="9"/><path d="M50 16l50-6" stroke="#0a1f40" stroke-width="2"/><path d="M74 4h20l5-9 8 3-3 9-5 3-2 14h-3l-2-10H80l-6 10h-3l3-12zM100-5l-3-10m5 10l6-9" stroke="#0a1f40" stroke-width="2"/><circle cx="109" cy="-1" r="3.500" fill="#ff5c6c"/></g>
 <g id="far"></g>
 <path class="sh" d="M0 434q90-40 190-16t210-10v400H0z"/><path d="M0 442q90-40 190-16t210-10v390H0z" fill="#7fb2df"/>
 <g id="mid"></g>
+<g id="robin" class="tap"><circle cx="72" cy="408" r="23" fill="transparent"/><g class="mv"><path d="M84 410l15-5-3 8-12 3z" fill="#5b3a26"/><ellipse cx="74" cy="409" rx="13" ry="11" fill="#7a4a2b"/><path d="M62 409q2-10 10-7 4 12-3 16-7-1-7-9z" fill="#e8442f"/><path d="M62 404l-7 2 7 3z" fill="#ffc53d"/><circle cx="66" cy="403" r="1.700" fill="#10264a"/><path class="wing" d="M73 405q12-3 15 5-9 6-15 1z" fill="#5b3a26"/><path d="M71 420v4m5-4v4" stroke="#10264a" stroke-width="1.500"/></g></g>
+<g id="owl" class="tap"><circle cx="303" cy="462" r="23" fill="transparent"/><g class="mv"><path class="sh" d="M293 446h26v24q-3 14-13 14t-13-14z"/><path d="M290 440l6 5h14l6-5v28q-3 14-13 14t-13-14z" fill="#8a6a55"/><path d="M296 464q7-6 14 0v8q-3 7-7 7t-7-7z" fill="#e6d3c1"/><path class="fold" d="M303 445h7l6-5v28q-3 14-13 14z"/><circle cx="297.500" cy="453" r="6" fill="#fff"/><circle cx="308.500" cy="453" r="6" fill="#fff"/><g class="eye" fill="#10264a"><circle cx="297.500" cy="453" r="3"/><circle cx="308.500" cy="453" r="3"/></g><path d="M300.500 457h5l-2.500 5z" fill="#ffc53d"/></g></g>
 <path class="sh" d="M0 530q120-60 230-20t170-22v310H0z"/><path d="M0 538q120-60 230-20t170-22v310H0z" fill="#b4d5f0"/>
-<g id="house" class="tap"><path class="sh" d="M326 490h64v54h-64z"/><path d="M322 484h62v54h-62z" fill="#d62839"/><path class="fold" d="M353 484h31v54h-31z"/><path d="M366 452h10v24h-10z" fill="#8f1426"/><path class="sh" d="M311 494l42-40 42 40z"/><path d="M311 489l42-40 42 40z" fill="#f4faff"/><path class="fold" d="M353 449l42 40h-42z"/><path id="win" d="M332 500h18v18h-18z"/><path d="M341 500v18m-9-9h18" stroke="#f4faff" stroke-width="2"/><path d="M360 508h14v30h-14z" fill="#5a1420"/></g>
+<g id="house" class="tap"><path class="sh" d="M326 490h64v54h-64z"/><path d="M322 484h62v54h-62z" fill="#d62839"/><path class="fold" d="M353 484h31v54h-31z"/><path d="M366 452h10v24h-10z" fill="#8f1426"/><path class="sh" d="M311 494l42-40 42 40z"/><path d="M311 489l42-40 42 40z" fill="#f4faff"/><path class="fold" d="M353 449l42 40h-42z"/><path id="win" d="M327 496h27v24h-27z"/><g class="ket"><path d="M334 517q-1-11 7-11t7 11zM347 510l5-4M337 506q4-6 8 0" fill="#10264a" stroke="#10264a" stroke-width="1.500"/></g><path d="M327 496h27v24h-27zM340.500 496v24" fill="none" stroke="#f4faff" stroke-width="2"/><g class="steam" fill="#f4faff"><circle cx="371" cy="446" r="6"/><circle cx="371" cy="446" r="7"/><circle cx="371" cy="446" r="8"/></g><path d="M362 508h14v30h-14z" fill="#5a1420"/></g>
 <g id="near"></g>
+<g id="fox" class="tap"><circle cx="338" cy="598" r="23" fill="transparent"/><g class="mv"><path class="sh" d="M322 602l3-18 10 9h12l10-9 3 18-19 24z"/><path d="M318 598l3-19 11 10h12l11-10 3 19-20 24z" fill="#ef7a2d"/><path d="M318 598l20 8 20-8-20 24z" fill="#fff"/><path class="fold" d="M338 589h6l11-10 3 19-20 24z"/><circle cx="330" cy="599" r="2" fill="#10264a"/><circle cx="346" cy="599" r="2" fill="#10264a"/><circle cx="338" cy="619" r="3" fill="#10264a"/></g></g>
 <path class="sh" d="M0 630q150-66 400-18v190H0z"/><path d="M0 638q150-66 400-18v180H0z" fill="#dcecfa"/>
 <path class="sh" opacity=".1" d="M0 716q180-46 400 2v82H0z"/><path d="M0 722q180-46 400 2v76H0z" fill="#f4faff"/>
 <g id="tree">
@@ -169,11 +188,13 @@ h2:focus{outline:0}
 <path class="fold" d="M200 226l9 21-9 13zM232 249l-17 15-15-4zM220 287l-20-12v-15zM180 287l5-23 15-4zM168 249l23-2 9 13z"/>
 <g id="baubles"></g>
 <g id="parcel" class="tap"><path class="sh" d="M298 647h58v48h-58z"/><path d="M292 640h58v48h-58z" fill="#2f78c4"/><path d="M314 640h13v48h-13z" fill="#f4faff"/><path class="fold" d="M321 640h29v48h-29z"/><path d="M320 640l-24-18 2 20zM320 640l24-18-2 20z" fill="#f4faff"/><path class="fold" d="M320 640l24-18-2 20z"/></g>
-<g id="snowman" class="tap"><path d="M32 652L8 632m8 7l-1-13m1 13l-12 3M84 650l20-20m-7 7l1-13m-1 13l12 1" stroke="#7a4a2b" stroke-width="3.500" stroke-linecap="round" fill="none"/><circle class="sh" cx="62" cy="668" r="30"/><circle cx="58" cy="662" r="30" fill="#fff"/><path class="fold" d="M58 632a30 30 0 0 1 0 60z"/><path d="M36 648q24 26 50 6M31 670q28 20 56-2" fill="none" stroke="#0a1f40" stroke-width="1.500"/><circle cx="42" cy="655" r="4" fill="#ffc53d"/><circle cx="74" cy="661" r="4" fill="#5fd08f"/><circle cx="44" cy="677" r="4" fill="#ff5c6c"/><circle cx="72" cy="677" r="4" fill="#ffc53d"/><circle cx="8" cy="630" r="4" fill="#ffc53d"/><circle cx="104" cy="628" r="4" fill="#5fd08f"/><circle class="sh" cx="60" cy="622" r="21"/><circle cx="58" cy="618" r="21" fill="#fff"/><path class="fold" d="M58 597a21 21 0 0 1 0 42z"/><path d="M58 617l24 5-24 5z" fill="#f47b20"/><g fill="#10264a"><circle cx="51" cy="613" r="2.800"/><circle cx="65" cy="613" r="2.800"/></g><path d="M49 628q8 6 16 1" stroke="#10264a" stroke-width="1.800" fill="none" stroke-linecap="round"/><path d="M39 634q19 9 38 0l2 9q-21 9-42 0z" fill="#d62839"/><path d="M62 640h12l3 24H65z" fill="#b01f35"/><g id="hat"><path d="M34 598h48v7H34z" fill="#cfe4f6"/><path d="M41 568h34l-3 30H44z" fill="#d62839"/><path class="fold" d="M58 568h17l-3 30H58z"/></g></g>
 </g>
-<g id="gift" class="tap">
+<g id="snowman" class="tap"><path d="M32 652L8 632m8 7l-1-13m1 13l-12 3M84 650l20-20m-7 7l1-13m-1 13l12 1" stroke="#7a4a2b" stroke-width="3.500" stroke-linecap="round" fill="none"/><circle class="sh" cx="62" cy="668" r="30"/><circle cx="58" cy="662" r="30" fill="#fff"/><path class="fold" d="M58 632a30 30 0 0 1 0 60z"/><path d="M36 648q24 26 50 6M31 670q28 20 56-2" fill="none" stroke="#0a1f40" stroke-width="1.500"/><circle cx="42" cy="655" r="4" fill="#ffc53d"/><circle cx="74" cy="661" r="4" fill="#5fd08f"/><circle cx="44" cy="677" r="4" fill="#ff5c6c"/><circle cx="72" cy="677" r="4" fill="#ffc53d"/><circle cx="8" cy="630" r="4" fill="#ffc53d"/><circle cx="104" cy="628" r="4" fill="#5fd08f"/><circle class="sh" cx="60" cy="622" r="21"/><circle cx="58" cy="618" r="21" fill="#fff"/><path class="fold" d="M58 597a21 21 0 0 1 0 42z"/><path d="M58 617l24 5-24 5z" fill="#f47b20"/><g fill="#10264a"><circle cx="51" cy="613" r="2.800"/><circle cx="65" cy="613" r="2.800"/></g><path d="M49 628q8 6 16 1" stroke="#10264a" stroke-width="1.800" fill="none" stroke-linecap="round"/><path d="M39 634q19 9 38 0l2 9q-21 9-42 0z" fill="#d62839"/><path d="M62 640h12l3 24H65z" fill="#b01f35"/><g id="hat"><path d="M34 598h48v7H34z" fill="#cfe4f6"/><path d="M41 568h34l-3 30H44z" fill="#d62839"/><path class="fold" d="M58 568h17l-3 30H58z"/></g></g>
+<g id="rabbit" class="tap"><circle cx="374" cy="664" r="24" fill="transparent"/><g class="mv"><path class="sh" d="M358 684q0-24 22-22 14 2 14 22z"/><circle cx="392" cy="674" r="5" fill="#fff"/><path d="M356 680q0-22 20-22 16 0 16 22z" fill="#fff"/><path d="M360 650l-7-24q9-2 12 22zM368 648l2-25q9 2 4 26z" fill="#fff"/><path d="M362 647l-5-16q5 2 6 15z" fill="#ffb3bd"/><circle cx="364" cy="655" r="10" fill="#fff"/><path class="fold" d="M376 658q16 0 16 22h-16z"/><circle cx="360" cy="653" r="1.800" fill="#10264a"/><circle cx="354.500" cy="657" r="1.800" fill="#ff8a9a"/></g></g>
+<g transform="translate(66 213) scale(.68)"><g id="gift" class="tap">
 <g id="box"><path class="sh" d="M80 454h260v222H80z"/><path d="M70 440h260v225H70z" fill="#d62839"/><g clip-path="url(#bx)"><path d="M112 480v36m-16-27l32 18m0-18l-32 18M140 560v36m-16-27l32 18m0-18l-32 18M98 612v36m-16-27l32 18m0-18l-32 18M262 482v36m-16-27l32 18m0-18l-32 18M296 552v36m-16-27l32 18m0-18l-32 18M254 612v36m-16-27l32 18m0-18l-32 18" stroke="#ffd3d6" stroke-width="4" stroke-linecap="round"/></g><path d="M178 440h44v225h-44z" fill="#f4faff"/><path class="fold" d="M200 440h130v225H200z"/></g>
 <g id="lid"><path class="sh" d="M62 404h284v58H62z"/><path d="M58 396h284v54H58z" fill="#e23a4a"/><path d="M178 396h44v54h-44z" fill="#fff"/><path class="fold" d="M200 396h142v54H200z"/><path class="sh" d="M204 402l-98-62 14 68zM204 402l98-62-14 68z"/><path d="M200 396l-98-64 12 70zM200 396l98-64-12 70z" fill="#fff"/><path d="M200 396l-86-22 0 28zM200 396l98-64-12 42z" fill="#cfe4f6"/><path d="M182 378h36v30h-36z" fill="#f4faff"/><path class="fold" d="M200 378h18v30h-18z"/></g>
+</g>
 </g>
 </svg>
 <div id="grain"></div>
@@ -191,6 +212,7 @@ h2:focus{outline:0}
 const UNLOCK = new Date(2026, 11, 25, 7, 0, 0);   // 25 Dec 2026, 7:00 am on the phone's own clock (month 11 = December)
 const PEEK = 'october';                           // password for looking early: tap the moon 7 times
 const SANTA = 'Yoshi';
+const ALL = 10;                                   // hidden extras: star and parcel only appear after 7
 // -----------------------------------------------------
 const $ = i => document.getElementById(i), KEY = 'hayllie-xmas-2026';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -225,7 +247,7 @@ const party = n => { if (!calm) for (let i = 0; i < n; i++) bits.push({x: W / 2,
 let last = 0;
 function frame(t) {
   const d = Math.min((t - last) / 1000, .05); last = t; cx.clearRect(0, 0, W, H);
-  if ($('sheet').hidden) { cx.fillStyle = st.found.length > 4 ? '#ffd95e' : '#fff'; for (const f of flakes) { f.y += (18 + f.r * 14) * d; f.x += Math.sin(t / 1400 + f.p) * 10 * d; if (f.y > H) { f.y = -5; f.x = Math.random() * W } cx.beginPath(); if (f.r > 2.9) { cx.strokeStyle = cx.fillStyle; cx.lineWidth = 1.6; for (let k = 0; k < 6; k++) { const a = k * 1.0472 + f.p, X = Math.cos(a) * 7, Y = Math.sin(a) * 7; cx.moveTo(f.x, f.y); cx.lineTo(f.x + X, f.y + Y) } cx.stroke() } else { cx.arc(f.x, f.y, f.r, 0, 7); cx.fill() } } }
+  if ($('sheet').hidden) { cx.fillStyle = st.found.length >= ALL ? '#ffd95e' : '#fff'; for (const f of flakes) { f.y += (18 + f.r * 14) * d; f.x += Math.sin(t / 1400 + f.p) * 10 * d; if (f.y > H) { f.y = -5; f.x = Math.random() * W } cx.beginPath(); if (f.r > 2.9) { cx.strokeStyle = cx.fillStyle; cx.lineWidth = 1.6; for (let k = 0; k < 6; k++) { const a = k * 1.0472 + f.p, X = Math.cos(a) * 7, Y = Math.sin(a) * 7; cx.moveTo(f.x, f.y); cx.lineTo(f.x + X, f.y + Y) } cx.stroke() } else { cx.arc(f.x, f.y, f.r, 0, 7); cx.fill() } } }
   bits = bits.filter(b => (b.l -= d) > 0 && b.y < H + 20);
   for (const b of bits) { b.vy += 760 * d; b.x += b.vx * d; b.y += b.vy * d; b.a += 6 * d; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.fillStyle = b.c; cx.fillRect(-5, -3, 10, 6 * Math.abs(Math.cos(b.a)) + 1); cx.restore() }
   requestAnimationFrame(frame);
@@ -239,7 +261,7 @@ SVG($('wire'), '<path d="M0 2q50 24 100 4t100 0 100 0 100-4" fill="none" stroke=
 const tier = (x, a, b, w, n) => { const s = 2 * w / n; return `M${x} ${a}L${x + w} ${b}${`q${-s / 2} ${s * .55} ${-s} 0`.repeat(n)}z` };
 const half = (x, a, b, w, n) => { const s = 2 * w / n; return `M${x} ${a}L${x + w} ${b}${`q${-s / 2} ${s * .55} ${-s} 0`.repeat(n / 2)}z` };
 SVG($('tiers'), [[500, 632, 142, 10], [410, 556, 118, 8], [325, 476, 92, 6], [250, 392, 64, 4]].map(([a, b, w, n], i) => `<path class="sh" transform="translate(5 9)" d="${tier(200, a, b + 6, w, n)}"/><path d="${tier(200, a, b + 6, w, n)}" fill="#f4faff"/><path d="${tier(200, a, b - 4, w - 3, n)}" fill="${['#14613f', '#187049', '#1c7d53', '#21895c'][i]}"/><path class="fold" d="${half(200, a, b + 6, w, n)}"/>`).join(''));
-const pine = (x, b, h, c, snow) => { const w = h * .34; return `<path d="M${x - h * .04} ${b - h * .2}h${h * .08}v${h * .24}h${-h * .08}z" fill="#0d2448"/>` + [[.34, .94, 1], [.17, .66, .8], [0, .4, .56]].map(([t, u, k]) => { const a = b - h + h * t, e = b - h + h * u, v = w * k; return `<path class="sh" transform="translate(${h * .025} ${h * .035})" d="${tier(x, a, e, v, 4)}"/><path d="${tier(x, a, e, v, 4)}" fill="${c}"/>${snow ? `<path d="M${x} ${a}l${v * .5} ${(e - a) * .5}l${-v * .25} ${-h * .035}l${-v * .25} ${h * .05}l${-v * .25} ${-h * .05}l${-v * .25} ${h * .035}z" fill="#f4faff"/>` : ''}<path class="fold" d="${half(x, a, e, v, 4)}"/>` }).join('') };
+const pine = (x, b, h, c, snow) => { const w = h * .34; return `<g class="pine tap"><path d="M${x - h * .04} ${b - h * .2}h${h * .08}v${h * .24}h${-h * .08}z" fill="#0d2448"/>` + [[.34, .94, 1], [.17, .66, .8], [0, .4, .56]].map(([t, u, k]) => { const a = b - h + h * t, e = b - h + h * u, v = w * k; return `<path class="sh" transform="translate(${h * .025} ${h * .035})" d="${tier(x, a, e, v, 4)}"/><path d="${tier(x, a, e, v, 4)}" fill="${c}"/>${snow ? `<path d="M${x} ${a}l${v * .5} ${(e - a) * .5}l${-v * .25} ${-h * .035}l${-v * .25} ${h * .05}l${-v * .25} ${-h * .05}l${-v * .25} ${h * .035}z" fill="#f4faff"/>` : ''}<path class="fold" d="${half(x, a, e, v, 4)}"/>` }).join('') + '</g>' };
 const wood = (id, a) => SVG($(id), a.map(t => pine(...t)).join(''));
 wood('far', [[8, 452, 92, '#3f7cbc'], [44, 446, 120, '#4a89c8'], [82, 440, 84, '#3f7cbc'], [116, 432, 128, '#4a89c8'], [152, 430, 92, '#3f7cbc'], [250, 438, 110, '#4a89c8'], [284, 440, 84, '#3f7cbc'], [318, 440, 126, '#4a89c8'], [354, 438, 92, '#3f7cbc'], [390, 440, 118, '#4a89c8']]);
 wood('mid', [[20, 545, 140, '#2b6f9e', 1], [72, 528, 112, '#2f8a94', 1], [118, 520, 92, '#2b6f9e', 1], [285, 528, 108, '#2f8a94', 1], [322, 520, 90, '#2b6f9e', 1]]);
@@ -253,7 +275,7 @@ function paint() {
   $('ttl').textContent = d > 9 ? 'All $100, all yours' : d ? `$${d * 10} down, $${100 - d * 10} to go` : "Hayllie's money tree";
   $('sub').textContent = d > 9 ? 'The tree has nothing left to give.' : d ? 'Baubles are paying out nicely.' : 'Ten puzzles, $10 in each one.';
   $('main').textContent = d > 9 ? 'See your $100' : d ? `Puzzle ${d + 1}` : 'Start with puzzle 1';
-  $('foot').textContent = (peek ? 'Early look, not saved. ' : '') + (st.found.length > 4 ? 'All 5 hidden extras found. Enjoy the gold snow.' : `Hidden extras: ${st.found.length} of 5`);
+  $('foot').textContent = (peek ? 'Early look, not saved. ' : '') + (st.found.length >= ALL ? 'All 10 hidden extras found. Enjoy the gold snow.' : `Hidden extras: ${st.found.length} of ${ALL}`);
 }
 let wasReady = false;
 function tick() {
@@ -263,7 +285,7 @@ function tick() {
   const d = s / 86400 | 0, h = s / 3600 % 24 | 0, m = s / 60 % 60 | 0; s %= 60;
   $('ttl').textContent = 'Hayllie, hands off until 7';
   $('sub').textContent = `Opens in ${d ? d + 'd ' : ''}${h}h ${m}m ${s}s.`;
-  $('foot').textContent = 'Come back at 7 on Christmas morning.';
+  $('foot').textContent = st.found.length >= ALL - 2 ? 'Found everything you can before 7. Go to bed.' : `${st.found.length} of ${ALL} hidden extras found. Keep poking.`;
 }
 setInterval(tick, 1000);
 document.addEventListener('visibilitychange', tick);
@@ -286,17 +308,28 @@ $('mute').onclick = () => { muted = !muted; $('mute').setAttribute('aria-pressed
 // Hidden extras
 function secret(id, msg) {
   const fresh = !st.found.includes(id); if (fresh) { st.found.push(id); save(); paint() }
-  toast(msg, fresh ? st.found.length > 4 ? "That's all 5. The snow just turned gold." : `Hidden extra ${st.found.length} of 5` : '');
-  if (fresh && st.found.length > 4) party(90);
+  toast(msg, fresh ? st.found.length >= ALL ? "That's all 10. The snow just turned gold." : `Hidden extra ${st.found.length} of ${ALL}` : '');
+  if (fresh && st.found.length >= ALL) party(90);
 }
+const once = (el, ms) => { if (el.classList.contains('go1')) return false; el.classList.add('go1'); setTimeout(() => el.classList.remove('go1'), ms); return true };
+const fly = () => { const s = $('sleigh'); if (s.classList.contains('fly')) return; s.classList.add('fly'); setTimeout(() => s.classList.remove('fly'), 5000) };
+setInterval(() => { if ($('sheet').hidden && !document.hidden) fly() }, 24000);
+addEventListener('keydown', e => e.key === 'Tab' && $('app').classList.add('keys')); addEventListener('pointerdown', () => $('app').classList.remove('keys'));
 let moon = 0;
 $('moon').onclick = () => {
-  if (!(st.opened && ready())) { if (++moon > 6 && !ready()) { moon = 0; password() } return }
-  const s = $('sleigh'); s.classList.remove('fly'); void s.getBoundingClientRect(); s.classList.add('fly'); note(1568, 0, .3); note(1568, .25, .3); note(1568, .5, .3); secret('moon', 'There he goes. Running late, as usual.');
+  if (!ready() && ++moon > 6) { moon = 0; return password() }
+  fly(); for (const t of [0, .25, .5, .75]) note(1568, t, .3); secret('moon', ready() ? 'There he goes. Running late, as usual.' : 'Was that a sleigh? Better be asleep when he lands.');
 };
+$('wish').onclick = () => { if (once($('wish'), 1500)) [1319, 1175, 1047, 880, 784].forEach((f, i) => note(f, i * .09, .3, 'sine')); secret('wish', "Make a wish. Socks don't count.") };
+$('robin').onclick = () => { if (once($('robin'), 4600)) [2100, 2500, 2200, 2700].forEach((f, i) => note(f, i * .11, .09, 'sine', .08)); secret('robin', 'Tweet. That means “mind my tree”.') };
+$('owl').onclick = () => { if (once($('owl'), 1800)) { note(392, 0, .3, 'sine'); note(330, .4, .6, 'sine') } secret('owl', "Hoo's still up? You are.") };
+$('fox').onclick = () => { if (once($('fox'), 2600)) { note(500, 0, .1); note(760, .1, .15) } secret('fox', "You didn't see me. There was no pie.") };
+$('rabbit').onclick = () => { if (once($('rabbit'), 2000)) [0, .5, 1, 1.5].forEach(t => { note(420, t, .08); note(640, t + .08, .1) }); secret('rabbit', "Wrong holiday, but nobody's told him.") };
+for (const g of ['far', 'mid', 'near']) $(g).onclick = e => { const t = e.target.closest('.pine'); if (!t || !once(t, 500)) return; note(240, 0, .12, 'triangle', .08); if (!calm) { const q = t.getBoundingClientRect(), a = $('app').getBoundingClientRect(); for (let i = 0; i < 16; i++) bits.push({x: q.left - a.left + Math.random() * q.width, y: q.top - a.top + Math.random() * q.height * .6, vx: (Math.random() - .5) * 60, vy: -20, a: Math.random() * 6, c: '#f4faff', l: 1.1}) } };
+for (const [i, l] of Object.entries({moon: 'Moon', wish: 'Bright star', robin: 'Robin', owl: 'Owl', house: 'House', fox: 'Fox', rabbit: 'Rabbit', snowman: 'Snowman'})) { const e = $(i); e.setAttribute('role', 'button'); e.setAttribute('tabindex', 0); e.setAttribute('aria-label', l); e.addEventListener('keydown', k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); e.dispatchEvent(new MouseEvent('click', {bubbles: true})) } }) }
 $('star').onclick = () => { tune(WISH, .22); secret('star', 'We wish you a merry Christmas. The star knows one verse.') };
 $('snowman').onclick = () => { $('app').classList.toggle('hop'); note(300, 0, .2); note(500, .1, .2); secret('snowman', '“Can you smell carrots?”') };
-$('house').onclick = () => { $('app').classList.toggle('lit'); note(700, 0, .1); secret('house', "Someone's up. Kettle's on.") };
+$('house').onclick = () => { const on = $('app').classList.toggle('lit'); note(on ? 700 : 350, 0, .1); if (on) [1200, 1400, 1600, 1750].forEach((f, i) => note(f, .4 + i * .18, .3, 'sine', .05)); on ? secret('house', "Someone's up. Kettle's on.") : toast('Lights out. Back to bed.') };
 $('parcel').onclick = () => { note(200, 0, .2, 'sawtooth', .08); secret('parcel', 'What do you get if you cross a snowman with a vampire? Frostbite.') };
 
 // Sheet
