@@ -47,7 +47,7 @@ h2:focus{outline:0}
 .b text{font:400 15px Lilita,sans-serif;text-anchor:middle}
 #star{fill:#f0b02e}.won #star{fill:#ffe27a}
 #sleigh{transform:translate(-140px,345px);pointer-events:none}
-#sleigh.fly{animation:fly 5s linear}
+#sleigh.fly{animation:fly 6.6s linear}
 @keyframes fly{to{transform:translate(460px,255px)}}
 #hat{transition:transform .3s;transform-box:fill-box;transform-origin:50% 100%}.hop #hat{transform:translateY(-26px) rotate(-8deg)}
 #win{fill:#5a1420}.lit #win{fill:#ffd95e}
@@ -152,6 +152,10 @@ h2:focus{outline:0}
 #fox .mv{transform:translateY(8px);transition:.35s cubic-bezier(.3,1.7,.5,1)}#fox.go1 .mv{transform:translateY(-14px)}
 #rabbit.go1 .mv{animation:bun .5s 4}@keyframes bun{50%{transform:translateY(-24px) scaleY(1.08)}}
 .pine{transform-box:fill-box;transform-origin:50% 100%}.pine.go1{animation:rustle .5s}@keyframes rustle{25%{transform:rotate(-4deg)}60%{transform:rotate(4deg)}}
+#toast.song{font-weight:800;font-size:18px}#toast i{font-style:normal;color:#a9cbe8}#toast i.now{color:#ffc53d}#toast i.sung{color:#fff}
+.sing{animation:bop .42s infinite alternate!important;transform-box:fill-box;transform-origin:50% 100%}@keyframes bop{from{transform:rotate(-5deg)}to{transform:translateY(-5px) rotate(5deg)}}
+.sing #mouth{fill:#10264a}
+#toast a{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:10px;border-radius:12px;background:#d62839;color:#fff;font:400 18px Lilita,sans-serif;text-decoration:none}#toast.on a{pointer-events:auto}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -182,14 +186,14 @@ h2:focus{outline:0}
 <g id="tree">
 <path class="sh" d="M70 680q130-22 270 0-130 18-270 0z"/>
 <path d="M184 630h32v50h-32z" fill="#7a4a2b"/><path class="fold" d="M200 630h16v50h-16z"/>
-<g id="tiers"></g>
+<g id="tiers" class="tap"></g>
 <path class="sh" transform="translate(3 5)" d="M200 226l9 21 23 2-17 15 5 23-20-12-20 12 5-23-17-15 23-2z"/>
 <path id="star" class="tap" d="M200 226l9 21 23 2-17 15 5 23-20-12-20 12 5-23-17-15 23-2z"/>
 <path class="fold" d="M200 226l9 21-9 13zM232 249l-17 15-15-4zM220 287l-20-12v-15zM180 287l5-23 15-4zM168 249l23-2 9 13z"/>
 <g id="baubles"></g>
 <g id="parcel" class="tap"><path class="sh" d="M298 647h58v48h-58z"/><path d="M292 640h58v48h-58z" fill="#2f78c4"/><path d="M314 640h13v48h-13z" fill="#f4faff"/><path class="fold" d="M321 640h29v48h-29z"/><path d="M320 640l-24-18 2 20zM320 640l24-18-2 20z" fill="#f4faff"/><path class="fold" d="M320 640l24-18-2 20z"/></g>
 </g>
-<g id="snowman" class="tap"><path d="M32 652L8 632m8 7l-1-13m1 13l-12 3M84 650l20-20m-7 7l1-13m-1 13l12 1" stroke="#7a4a2b" stroke-width="3.500" stroke-linecap="round" fill="none"/><circle class="sh" cx="62" cy="668" r="30"/><circle cx="58" cy="662" r="30" fill="#fff"/><path class="fold" d="M58 632a30 30 0 0 1 0 60z"/><path d="M36 648q24 26 50 6M31 670q28 20 56-2" fill="none" stroke="#0a1f40" stroke-width="1.500"/><circle cx="42" cy="655" r="4" fill="#ffc53d"/><circle cx="74" cy="661" r="4" fill="#5fd08f"/><circle cx="44" cy="677" r="4" fill="#ff5c6c"/><circle cx="72" cy="677" r="4" fill="#ffc53d"/><circle cx="8" cy="630" r="4" fill="#ffc53d"/><circle cx="104" cy="628" r="4" fill="#5fd08f"/><circle class="sh" cx="60" cy="622" r="21"/><circle cx="58" cy="618" r="21" fill="#fff"/><path class="fold" d="M58 597a21 21 0 0 1 0 42z"/><path d="M58 617l24 5-24 5z" fill="#f47b20"/><g fill="#10264a"><circle cx="51" cy="613" r="2.800"/><circle cx="65" cy="613" r="2.800"/></g><path d="M49 628q8 6 16 1" stroke="#10264a" stroke-width="1.800" fill="none" stroke-linecap="round"/><path d="M39 634q19 9 38 0l2 9q-21 9-42 0z" fill="#d62839"/><path d="M62 640h12l3 24H65z" fill="#b01f35"/><g id="hat"><path d="M34 598h48v7H34z" fill="#cfe4f6"/><path d="M41 568h34l-3 30H44z" fill="#d62839"/><path class="fold" d="M58 568h17l-3 30H58z"/></g></g>
+<g id="snowman" class="tap"><path d="M32 652L8 632m8 7l-1-13m1 13l-12 3M84 650l20-20m-7 7l1-13m-1 13l12 1" stroke="#7a4a2b" stroke-width="3.500" stroke-linecap="round" fill="none"/><circle class="sh" cx="62" cy="668" r="30"/><circle cx="58" cy="662" r="30" fill="#fff"/><path class="fold" d="M58 632a30 30 0 0 1 0 60z"/><path d="M36 648q24 26 50 6M31 670q28 20 56-2" fill="none" stroke="#0a1f40" stroke-width="1.500"/><circle cx="42" cy="655" r="4" fill="#ffc53d"/><circle cx="74" cy="661" r="4" fill="#5fd08f"/><circle cx="44" cy="677" r="4" fill="#ff5c6c"/><circle cx="72" cy="677" r="4" fill="#ffc53d"/><circle cx="8" cy="630" r="4" fill="#ffc53d"/><circle cx="104" cy="628" r="4" fill="#5fd08f"/><circle class="sh" cx="60" cy="622" r="21"/><circle cx="58" cy="618" r="21" fill="#fff"/><path class="fold" d="M58 597a21 21 0 0 1 0 42z"/><path d="M58 617l24 5-24 5z" fill="#f47b20"/><g fill="#10264a"><circle cx="51" cy="613" r="2.800"/><circle cx="65" cy="613" r="2.800"/></g><path id="mouth" d="M49 628q8 6 16 1" stroke="#10264a" stroke-width="1.800" fill="none" stroke-linecap="round"/><path d="M39 634q19 9 38 0l2 9q-21 9-42 0z" fill="#d62839"/><path d="M62 640h12l3 24H65z" fill="#b01f35"/><g id="hat"><path d="M34 598h48v7H34z" fill="#cfe4f6"/><path d="M41 568h34l-3 30H44z" fill="#d62839"/><path class="fold" d="M58 568h17l-3 30H58z"/></g></g>
 <g id="rabbit" class="tap"><circle cx="374" cy="664" r="24" fill="transparent"/><g class="mv"><path class="sh" d="M358 684q0-24 22-22 14 2 14 22z"/><circle cx="392" cy="674" r="5" fill="#fff"/><path d="M356 680q0-22 20-22 16 0 16 22z" fill="#fff"/><path d="M360 650l-7-24q9-2 12 22zM368 648l2-25q9 2 4 26z" fill="#fff"/><path d="M362 647l-5-16q5 2 6 15z" fill="#ffb3bd"/><circle cx="364" cy="655" r="10" fill="#fff"/><path class="fold" d="M376 658q16 0 16 22h-16z"/><circle cx="360" cy="653" r="1.800" fill="#10264a"/><circle cx="354.500" cy="657" r="1.800" fill="#ff8a9a"/></g></g>
 <g transform="translate(66 213) scale(.68)"><g id="gift" class="tap">
 <g id="box"><path class="sh" d="M80 454h260v222H80z"/><path d="M70 440h260v225H70z" fill="#d62839"/><g clip-path="url(#bx)"><path d="M112 480v36m-16-27l32 18m0-18l-32 18M140 560v36m-16-27l32 18m0-18l-32 18M98 612v36m-16-27l32 18m0-18l-32 18M262 482v36m-16-27l32 18m0-18l-32 18M296 552v36m-16-27l32 18m0-18l-32 18M254 612v36m-16-27l32 18m0-18l-32 18" stroke="#ffd3d6" stroke-width="4" stroke-linecap="round"/></g><path d="M178 440h44v225h-44z" fill="#f4faff"/><path class="fold" d="M200 440h130v225H200z"/></g>
@@ -235,7 +239,7 @@ function note(f, t = 0, d = .5, type = 'triangle', v = .16) {
   } catch {}
 }
 const tune = (s, b = .2) => { let t = 0; for (const [n, l] of s.split(' ').map(x => [x[0], +x[1]])) { note(N[n], t, l * b + .25); t += l * b } };
-const JINGLE = 'E1 E1 E2 E1 E1 E2 E1 G1 C1 D1 E4', WISH = 'g2 C2 C1 D1 C1 B1 A2 A2';
+const JINGLE = 'E1 E1 E2 E1 E1 E2 E1 G1 C1 D1 E4';
 const buzz = p => { try { navigator.vibrate?.(p) } catch {} };
 
 // Snow and confetti
@@ -249,7 +253,7 @@ function frame(t) {
   const d = Math.min((t - last) / 1000, .05); last = t; cx.clearRect(0, 0, W, H);
   if ($('sheet').hidden) { cx.fillStyle = st.found.length >= ALL ? '#ffd95e' : '#fff'; for (const f of flakes) { f.y += (18 + f.r * 14) * d; f.x += Math.sin(t / 1400 + f.p) * 10 * d; if (f.y > H) { f.y = -5; f.x = Math.random() * W } cx.beginPath(); if (f.r > 2.9) { cx.strokeStyle = cx.fillStyle; cx.lineWidth = 1.6; for (let k = 0; k < 6; k++) { const a = k * 1.0472 + f.p, X = Math.cos(a) * 7, Y = Math.sin(a) * 7; cx.moveTo(f.x, f.y); cx.lineTo(f.x + X, f.y + Y) } cx.stroke() } else { cx.arc(f.x, f.y, f.r, 0, 7); cx.fill() } } }
   bits = bits.filter(b => (b.l -= d) > 0 && b.y < H + 20);
-  for (const b of bits) { b.vy += 760 * d; b.x += b.vx * d; b.y += b.vy * d; b.a += 6 * d; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.fillStyle = b.c; cx.fillRect(-5, -3, 10, 6 * Math.abs(Math.cos(b.a)) + 1); cx.restore() }
+  for (const b of bits) { if (!b.t) b.vy += 760 * d; b.x += b.vx * d; b.y += b.vy * d; b.a += 6 * d; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.fillStyle = b.c; if (b.t) { cx.rotate(-b.a + Math.sin(b.a) * .3); cx.font = '900 26px Nunito,sans-serif'; cx.fillText(b.t, -8, 8) } else cx.fillRect(-5, -3, 10, 6 * Math.abs(Math.cos(b.a)) + 1); cx.restore() }
   requestAnimationFrame(frame);
 }
 if (!calm) requestAnimationFrame(frame);
@@ -275,7 +279,7 @@ function paint() {
   $('ttl').textContent = d > 9 ? 'All $100, all yours' : d ? `$${d * 10} down, $${100 - d * 10} to go` : "Hayllie's money tree";
   $('sub').textContent = d > 9 ? 'The tree has nothing left to give.' : d ? 'Baubles are paying out nicely.' : 'Ten puzzles, $10 in each one.';
   $('main').textContent = d > 9 ? 'See your $100' : d ? `Puzzle ${d + 1}` : 'Start with puzzle 1';
-  $('foot').textContent = (peek ? 'Test mode, tap any number. ' : '') + (st.found.length >= ALL ? 'All 10 hidden extras found. Enjoy the gold snow.' : `Hidden extras: ${st.found.length} of ${ALL}`);
+  $('foot').textContent = (peek ? 'Test mode. ' : '') + (st.found.length >= ALL ? 'All 10 hidden extras found. Enjoy the gold snow.' : `Hidden extras: ${st.found.length} of ${ALL}`);
 }
 let wasReady = false;
 function tick() {
@@ -290,13 +294,43 @@ function tick() {
 setInterval(tick, 1000);
 document.addEventListener('visibilitychange', tick);
 
-let tt; const toast = (a, b = '') => { const t = $('toast'); t.textContent = a; if (b) { const s = document.createElement('small'); s.textContent = b; t.append(s) } t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3600) };
+// Songs: every note is "pitch:beats", every syllable gets one note, ~ holds the last syllable
+const SONGS = {
+  tree: {b: .4, v: 'triangle', o: 1, n: 'C4:.5 F4:.75 F4:.25 F4:1 G4:.5 A4:.75 A4:.25 A4:1.5 A4:.5 G4:.5 A4:.5 Bb4:1 E4:1 G4:1 F4:1.5', w: 'O Christ-mas tree, O Christ-mas tree, how love-ly are thy branch-es'},
+  moon: {b: .2, v: 'triangle', o: 2, bells: 1, n: 'E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2', w: 'Jin-gle bells, jin-gle bells, jin-gle all the way! Oh what fun it is to ride in a one horse o-pen sleigh, hey!'},
+  robin: {b: .42, v: 'sine', o: 2, n: 'D4:.5 D4:.5 G4:1 G4:.5 G4:.5 G4:1 F#4:1 G4:.5 A4:.5 B4:.5 C5:.5 A4:.5 B4:1.5 C5:.5 D5:.5 E5:.5 C5:.5 B4:1 G4:1 A4:.5 G4:1.5', w: 'On the first day of Christ-mas my true love gave to me a par-tridge in a pear ~ tree'},
+  snowman: {b: .32, v: 'square', o: .5, n: 'C5:1.5 Bb4:.5 A4:1 G4:1 F4:1 G4:1 A4:1 F4:1 G4:.5 A4:.5 Bb4:.5 G4:.5 A4:1.5 G4:.5 F4:1 E4:1 F4:2', w: 'Deck my tum with lights and hol-ly, fa la la la la, la la la la!'},
+  star: {b: .24, v: 'triangle', o: 2, n: 'G3:2 C4:2 C4:1 D4:1 C4:1 B3:1 A3:2 A3:2', w: 'We wish you a mer-ry Christ-mas!'}
+};
+const hz = s => { const [, n, a, o] = s.match(/([A-G])([b#]?)(\d)/); return 440 * 2 ** ((({C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11})[n] + (a === '#' ? 1 : a === 'b' ? -1 : 0) + 12 * (+o + 1) - 69) / 12) };
+let song = '', stimers = [], singer;
+const hush = () => { stimers.forEach(clearTimeout); stimers = []; song = ''; singer?.classList.remove('sing'); singer = null };
+// el bounces while it sings; `after` is the line shown when the song ends
+function sing(id, el, small, after, from) {
+  if (song === id) return;                         // let the current song finish
+  hush(); clearTimeout(tt); song = id; singer = el; el?.classList.add('sing');
+  const s = SONGS[id], t = $('toast'), syl = s.w.match(/[^\s-]+-?/g), src = el || from || $('moon'); t.className = 'on song'; t.textContent = '';
+  const spans = syl.map(x => { const i = document.createElement('i'); i.textContent = x === '~' ? '' : x.replace('-', ''); t.append(i); if (x !== '~' && !x.endsWith('-')) t.append(' '); return i });
+  if (small) { const m = document.createElement('small'); m.textContent = small; t.append(m) }
+  if (id === 'snowman') siaLink();
+  let at = 0; s.n.split(' ').forEach((x, i) => { const [p, l] = x.split(':'), d = l * s.b;
+    stimers.push(setTimeout(() => {
+      spans.forEach((e, j) => e.className = j < i ? 'sung' : j === i ? 'now' : ''); if (syl[i] === '~') spans[i - 1].className = 'now';
+      note(hz(p) * s.o, 0, d + .22, s.v, s.v === 'square' ? .06 : .17); if (s.bells) note(3136, 0, .07, 'sine', .04);
+      if (!calm && i % 2 === 0) { const q = src.getBoundingClientRect(), a = $('app').getBoundingClientRect(); bits.push({x: q.left - a.left + q.width / 2, y: q.top - a.top + 4, vx: (Math.random() - .5) * 50, vy: -55, a: Math.random() * 6, c: '#ffc53d', l: 1.5, t: i % 4 ? '♫' : '♪'}) }
+    }, at * 1000)); at += d });
+  stimers.push(setTimeout(() => { hush(); toast(after); if (id === 'snowman') { siaLink(); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 9000) } }, at * 1000 + 350));
+}
+// The snowman links out to the real song (a YouTube search, so it can't go dead)
+const SIA = 'https://www.youtube.com/results?search_query=Sia+Snowman+official+video';
+const siaLink = () => { const a = document.createElement('a'); a.id = 'sia'; a.href = SIA; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Play Snowman by Sia'; a.onclick = hush; $('toast').append(a) };
+let tt; const toast = (a, b = '') => { hush(); const t = $('toast'); t.className = ''; t.textContent = a; if (b) { const s = document.createElement('small'); s.textContent = b; t.append(s) } t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3600) };
 
 // Lock screen
 const NAGS = ['Something rattled. Could be money.', "Still wrapped. Still not 7.", 'Shaking it harder does not speed up the clock.', 'Santa can see you doing that.', "Right, that's going in the naughty column.", 'You two are both on nights, then.']; let nag = 0;
 function gift() {
   if (st.opened && ready()) return;
-  if (ready()) { st.opened = true; save(); paint(); tune(JINGLE); party(120); buzz(120); return }
+  if (ready()) { hush(); $('toast').className = ''; st.opened = true; save(); paint(); tune(JINGLE); party(120); buzz(120); return }
   const a = $('app'); a.classList.remove('poke'); void a.offsetWidth; a.classList.add('poke');
   note(180, 0, .15, 'square', .05); note(150, .12, .15, 'square', .05); buzz(40); toast(NAGS[nag++ % NAGS.length]);
 }
@@ -306,36 +340,37 @@ $('baubles').onclick = e => { const g = e.target.closest('.b'); if (!g) return; 
 $('mute').onclick = () => { muted = !muted; $('mute').setAttribute('aria-pressed', muted); note(N.G, 0, .2); note(N.c, .12, .3); toast(muted ? 'Sound off.' : 'Sound on.') };
 
 // Hidden extras
-function secret(id, msg) {
-  const fresh = !st.found.includes(id); if (fresh) { st.found.push(id); save(); paint() }
-  toast(msg, fresh ? st.found.length >= ALL ? "That's all 10. The snow just turned gold." : `Hidden extra ${st.found.length} of ${ALL}` : '');
-  if (fresh && st.found.length >= ALL) party(90);
+function count(id) {
+  if (st.found.includes(id)) return ''; st.found.push(id); save(); paint(); const all = st.found.length >= ALL; if (all) party(90);
+  return all ? "That's all 10. The snow just turned gold." : `Hidden extra ${st.found.length} of ${ALL}`;
 }
+const secret = (id, msg) => toast(msg, count(id));
 const once = (el, ms) => { if (el.classList.contains('go1')) return false; el.classList.add('go1'); setTimeout(() => el.classList.remove('go1'), ms); return true };
-const fly = () => { const s = $('sleigh'); if (s.classList.contains('fly')) return; s.classList.add('fly'); setTimeout(() => s.classList.remove('fly'), 5000) };
+const fly = () => { const s = $('sleigh'); if (s.classList.contains('fly')) return; s.classList.add('fly'); setTimeout(() => s.classList.remove('fly'), 6600) };
 setInterval(() => { if ($('sheet').hidden && !document.hidden) fly() }, 24000);
 addEventListener('keydown', e => e.key === 'Tab' && $('app').classList.add('keys')); addEventListener('pointerdown', () => $('app').classList.remove('keys'));
 let moon = 0;
 $('moon').onclick = () => {
   if (!ready() && ++moon > 6) { moon = 0; return password() }
-  fly(); for (const t of [0, .25, .5, .75]) note(1568, t, .3); secret('moon', ready() ? 'There he goes. Running late, as usual.' : 'Someone else working the night shift.');
+  fly(); sing('moon', null, count('moon'), ready() ? 'There he goes. Running late, as usual.' : 'Someone else working the night shift.');
 };
 $('wish').onclick = () => { if (once($('wish'), 1500)) [1319, 1175, 1047, 880, 784].forEach((f, i) => note(f, i * .09, .3, 'sine')); secret('wish', "Make a wish. Socks don't count.") };
-$('robin').onclick = () => { if (once($('robin'), 4600)) [2100, 2500, 2200, 2700].forEach((f, i) => note(f, i * .11, .09, 'sine', .08)); secret('robin', 'Tweet. That means “mind my tree”.') };
+$('robin').onclick = () => { once($('robin'), 4600); sing('robin', null, count('robin'), "Not a partridge. Not a pear tree. He's doing his best.", $('robin')) };
 $('owl').onclick = () => { if (once($('owl'), 1800)) { note(392, 0, .3, 'sine'); note(330, .4, .6, 'sine') } secret('owl', "On nights too? Hoo knew.") };
 $('fox').onclick = () => { if (once($('fox'), 2600)) { note(500, 0, .1); note(760, .1, .15) } secret('fox', "You didn't see me. There was no pie.") };
 $('rabbit').onclick = () => { if (once($('rabbit'), 2000)) [0, .5, 1, 1.5].forEach(t => { note(420, t, .08); note(640, t + .08, .1) }); secret('rabbit', "Wrong holiday, but nobody's told him.") };
-for (const g of ['far', 'mid', 'near']) $(g).onclick = e => { const t = e.target.closest('.pine'); if (!t || !once(t, 500)) return; note(240, 0, .12, 'triangle', .08); if (!calm) { const q = t.getBoundingClientRect(), a = $('app').getBoundingClientRect(); for (let i = 0; i < 16; i++) bits.push({x: q.left - a.left + Math.random() * q.width, y: q.top - a.top + Math.random() * q.height * .6, vx: (Math.random() - .5) * 60, vy: -20, a: Math.random() * 6, c: '#f4faff', l: 1.1}) } };
+for (const g of ['far', 'mid', 'near']) $(g).onclick = e => { const t = e.target.closest('.pine'); if (!t) return; sing('tree', null, '', 'Lovely branches. Mind the snow.', t); if (!once(t, 500)) return; note(240, 0, .12, 'triangle', .08); if (!calm) { const q = t.getBoundingClientRect(), a = $('app').getBoundingClientRect(); for (let i = 0; i < 16; i++) bits.push({x: q.left - a.left + Math.random() * q.width, y: q.top - a.top + Math.random() * q.height * .6, vx: (Math.random() - .5) * 60, vy: -20, a: Math.random() * 6, c: '#f4faff', l: 1.1}) } };
 for (const [i, l] of Object.entries({moon: 'Moon', wish: 'Bright star', robin: 'Robin', owl: 'Owl', house: 'House', fox: 'Fox', rabbit: 'Rabbit', snowman: 'Snowman'})) { const e = $(i); e.setAttribute('role', 'button'); e.setAttribute('tabindex', 0); e.setAttribute('aria-label', l); e.addEventListener('keydown', k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); e.dispatchEvent(new MouseEvent('click', {bubbles: true})) } }) }
-$('star').onclick = () => { tune(WISH, .22); secret('star', 'We wish you a merry Christmas. The star knows one verse.') };
-$('snowman').onclick = () => { $('app').classList.toggle('hop'); note(300, 0, .2); note(500, .1, .2); secret('snowman', '“Can you smell carrots?”') };
+$('star').onclick = () => sing('star', null, count('star'), 'The star only knows one line.', $('star'));
+$('tiers').onclick = () => sing('tree', null, '', 'The tree says thanks. It has been working out.', $('tiers'));
+$('snowman').onclick = () => { $('app').classList.toggle('hop'); sing('snowman', $('snowman'), count('snowman'), '“Can you smell carrots?”') };
 $('house').onclick = () => { const on = $('app').classList.toggle('lit'); note(on ? 700 : 350, 0, .1); if (on) [1200, 1400, 1600, 1750].forEach((f, i) => note(f, .4 + i * .18, .3, 'sine', .05)); on ? secret('house', "Someone's up. Kettle's on.") : toast('Lights out. All right for some.') };
 $('parcel').onclick = () => { note(200, 0, .2, 'sawtooth', .08); secret('parcel', 'What do you get if you cross a snowman with a vampire? Frostbite.') };
 
 // Sheet
 let live = 0;                                      // changes whenever the sheet does, so old timers stop
 const say = (t, ok) => { $('say').textContent = t; $('say').className = ok ? 'ok' : ''; const e = $('pal'); e.className = ''; void e.offsetWidth; e.className = t ? ok ? 'good' : 'bad' : '' };
-function sheet(n, h) { live++; $('n').textContent = n; $('h').textContent = h; $('body').replaceChildren(); say(''); $('pal').hidden = false; $('sheet').className = ''; $('help').hidden = true; $('sheet').hidden = false; $('body').scrollTop = 0; $('h').focus({preventScroll: true}) }
+function sheet(n, h) { live++; hush(); $('toast').className = ''; $('n').textContent = n; $('h').textContent = h; $('body').replaceChildren(); say(''); $('pal').hidden = false; $('sheet').className = ''; $('help').hidden = true; $('sheet').hidden = false; $('body').scrollTop = 0; $('h').focus({preventScroll: true}) }
 function shut() { live++; $('sheet').hidden = true; paint() }
 $('x').onclick = shut; addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) shut() });
 const add = (html, to = $('body')) => { const t = document.createElement('template'); t.innerHTML = html.trim(); const e = t.content.firstElementChild; to.append(e); return e };
